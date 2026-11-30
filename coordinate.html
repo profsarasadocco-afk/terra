@@ -110,7 +110,8 @@
             <span>Latitudine (φ):</span>
             <span id="lat-val" style="color: #d97706;">45° N</span>
         </label>
-        <input type="range" id="lat-slider" min="-80" max="80" value="45">
+        <!-- step="0.1" aggiunto per permettere il movimento fluido dell'animazione -->
+        <input type="range" id="lat-slider" min="-80" max="80" step="0.1" value="45">
     </div>
 
     <div class="control-group">
@@ -118,7 +119,7 @@
             <span>Longitudine (λ):</span>
             <span id="lon-val" style="color: #059669;">50° E</span>
         </label>
-        <input type="range" id="lon-slider" min="-175" max="175" value="50">
+        <input type="range" id="lon-slider" min="-175" max="175" step="0.1" value="50">
     </div>
 
     <div class="btn-group">
@@ -283,7 +284,7 @@
     );
     dynamicGroup.add(activeParallelLine, activeMeridianLine);
 
-    // Raggi che delimitano i due settori angolari (per chiarezza geometrica)
+    // Raggi che delimitano i due settori angolari
     const latRaysLine = new THREE.LineSegments(
         new THREE.BufferGeometry(),
         new THREE.LineBasicMaterial({ color: 0xb45309 })
@@ -399,7 +400,7 @@
             side: THREE.DoubleSide
         });
 
-        // --- 2. ANGOLO DI LONGITUDINE (Vertice in C(0, yP, 0) sull'asse di rotazione!) ---
+        // --- 2. ANGOLO DI LONGITUDINE (Vertice in C(0, yP, 0) sull'asse di rotazione) ---
         lonRaysLine.geometry.dispose();
         lonRaysLine.geometry = new THREE.BufferGeometry().setFromPoints([
             centerC, posGreenwichParallel,
@@ -437,6 +438,8 @@
 
     let animMode = 'none';
     let latDirection = 1;
+    let currentLat = 45;
+    let currentLon = 50;
 
     function updateLabels(lat, lon) {
         const latDir = lat >= 0 ? 'N' : 'S';
@@ -457,43 +460,38 @@
     latSlider.addEventListener('input', () => {
         animMode = 'none';
         setActiveButton(btnStop);
-        const lat = parseFloat(latSlider.value);
-        const lon = parseFloat(lonSlider.value);
-        updateLabels(lat, lon);
-        updateGeometry(lat, lon);
+        currentLat = parseFloat(latSlider.value);
+        updateLabels(currentLat, currentLon);
+        updateGeometry(currentLat, currentLon);
     });
 
     lonSlider.addEventListener('input', () => {
         animMode = 'none';
         setActiveButton(btnStop);
-        const lat = parseFloat(latSlider.value);
-        const lon = parseFloat(lonSlider.value);
-        updateLabels(lat, lon);
-        updateGeometry(lat, lon);
+        currentLon = parseFloat(lonSlider.value);
+        updateLabels(currentLat, currentLon);
+        updateGeometry(currentLat, currentLon);
     });
 
-    // Stato iniziale coerente con l'immagine di esempio
-    updateLabels(45, 50);
-    updateGeometry(45, 50);
+    // Stato iniziale
+    updateLabels(currentLat, currentLon);
+    updateGeometry(currentLat, currentLon);
 
     // --- LOOP ANIMAZIONE ---
     function animate() {
         requestAnimationFrame(animate);
 
-        let currentLat = parseFloat(latSlider.value);
-        let currentLon = parseFloat(lonSlider.value);
-
         if (animMode === 'lon') {
             currentLon += 0.6;
             if (currentLon > 175) currentLon = -175;
-            lonSlider.value = currentLon;
+            lonSlider.value = currentLon.toFixed(1);
             updateLabels(currentLat, currentLon);
             updateGeometry(currentLat, currentLon);
         } else if (animMode === 'lat') {
             currentLat += 0.35 * latDirection;
             if (currentLat >= 80) { currentLat = 80; latDirection = -1; }
             if (currentLat <= -80) { currentLat = -80; latDirection = 1; }
-            latSlider.value = currentLat;
+            latSlider.value = currentLat.toFixed(1);
             updateLabels(currentLat, currentLon);
             updateGeometry(currentLat, currentLon);
         }
@@ -502,7 +500,9 @@
         renderer.render(scene, camera);
     }
 
-    animate();
+    window.onload = function () {
+        animate();
+    };
 
     window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
