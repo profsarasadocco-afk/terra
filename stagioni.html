@@ -5,31 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Illuminazione Solare e Stagioni - Modello 3D Interattivo</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
+        html, body {
             font-family: 'Inter', sans-serif;
             margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
             overflow: hidden;
             background-color: #0b1120;
             color: #f8fafc;
             user-select: none;
+            -webkit-user-select: none;
         }
         #canvas-container {
             width: 100vw;
             height: 100vh;
             display: block;
-        }
-        /* Scrollbar sottile per pannello laterale su schermi piccoli */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.4);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.4);
-            border-radius: 9999px;
         }
         input[type="range"] {
             accent-color: #f59e0b;
@@ -52,165 +45,156 @@
 </head>
 <body>
 
-    <!-- Contenitore Canvas 3D -->
+    <!-- Contenitore Canvas 3D a Schermo Intero -->
     <div id="canvas-container"></div>
 
     <!-- Etichette 3D proiettate su schermo -->
     <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
-    <!-- Badge Crediti Didattici in basso a sinistra -->
-    <div class="fixed bottom-3 left-3 z-10 pointer-events-none bg-slate-900/75 backdrop-blur-md border border-slate-700/60 px-3 py-1.5 rounded-full text-[11px] text-slate-300 shadow-lg">
-        Progetto didattico di <strong class="text-slate-100">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
-    </div>
-
-    <!-- Pannello di Controllo Sinistro -->
-    <aside id="control-panel" class="fixed top-3 left-3 z-20 w-80 max-w-[calc(100vw-1.5rem)] max-h-[calc(100vh-3.5rem)] overflow-y-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-4 shadow-2xl text-slate-100 transition-transform duration-300">
-        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/70">
+    <!-- BARRA SUPERIORE COMPATTA (Nessuno scroll necessario) -->
+    <header class="fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3.5 py-2 shadow-2xl">
+        <!-- Titolo -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base">
+                ☀️
+            </div>
             <div>
-                <h1 class="text-base font-bold text-amber-400 leading-tight">Illuminazione e Stagioni</h1>
-                <p class="text-[11px] text-slate-400">Modello 3D didattico (Asse verticale)</p>
+                <h1 class="text-sm sm:text-base font-extrabold text-amber-400 leading-none">Illuminazione e Stagioni</h1>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Asse terrestre verticale • Raggi solari da destra</p>
             </div>
-            <button id="toggle-panel-btn" class="sm:hidden p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs">
-                Nascondi
+        </div>
+
+        <!-- Pulsanti 4 Posizioni Chiave -->
+        <div class="flex flex-wrap items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+            <button data-deg="23.44" data-angle="1.5708" data-season="Solstizio d'Estate (21 Giugno)" class="preset-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+                ☀️ Solstizio Estate
+            </button>
+            <button data-deg="0" data-angle="3.1416" data-season="Equinozio d'Autunno (23 Settembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                🍂 Equin. Autunno
+            </button>
+            <button data-deg="-23.44" data-angle="4.7124" data-season="Solstizio d'Inverno (21 Dicembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                ❄️ Solstizio Inverno
+            </button>
+            <button data-deg="0" data-angle="0" data-season="Equinozio di Primavera (20 Marzo)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                🌱 Equin. Primavera
             </button>
         </div>
 
-        <!-- Sezione 1: Moto di Rivoluzione (Declinazione Solare) -->
-        <div class="mb-4 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-            <div class="flex justify-between items-center mb-1.5">
-                <span class="text-xs font-semibold text-slate-200">Inclinazione Raggi (Declinazione δ)</span>
-                <span id="declination-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+23,4°</span>
-            </div>
-            <p id="season-desc" class="text-[11px] text-amber-200/90 mb-2 font-medium">Solstizio d'Estate (Emisfero Boreale)</p>
-            
-            <input type="range" id="declination-slider" min="-23.44" max="23.44" step="0.02" value="23.44" class="w-full cursor-pointer mb-2">
-            
-            <div class="flex justify-between text-[10px] text-slate-400 mb-3">
-                <span>-23,4° (Dic)</span>
-                <span>0° (Equinozi)</span>
-                <span>+23,4° (Giu)</span>
-            </div>
-
-            <!-- Pulsanti 4 Posizioni Chiave -->
-            <div class="grid grid-cols-2 gap-1.5 mb-2.5">
-                <button data-deg="23.44" data-season="Solstizio d'Estate (21 Giugno)" class="preset-btn active px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
-                    ☀️ Solstizio Estate
-                </button>
-                <button data-deg="-23.44" data-season="Solstizio d'Inverno (21 Dicembre)" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-700/80 text-slate-200 hover:bg-slate-600 transition">
-                    ❄️ Solstizio Inverno
-                </button>
-                <button data-deg="0" data-season="Equinozio di Primavera (20 Marzo)" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-700/80 text-slate-200 hover:bg-slate-600 transition">
-                    🌱 Equin. Primavera
-                </button>
-                <button data-deg="0" data-season="Equinozio d'Autunno (23 Settembre)" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-700/80 text-slate-200 hover:bg-slate-600 transition">
-                    🍂 Equin. Autunno
-                </button>
-            </div>
-
-            <button id="btn-revolution" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center justify-center gap-1.5">
-                <span id="rev-icon">▶</span> <span id="rev-text">Simula Moto di Rivoluzione</span>
+        <!-- Pulsanti Moto di Rivoluzione e Rotazione -->
+        <div class="flex items-center gap-2">
+            <button id="btn-revolution" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-md">
+                <span id="rev-icon">▶</span> <span id="rev-text">Rivoluzione</span>
+            </button>
+            <button id="btn-rotation" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-md">
+                <span>⏸</span> <span>Rotazione</span>
             </button>
         </div>
+    </header>
 
-        <!-- Sezione 2: Moto di Rotazione -->
-        <div class="mb-4 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-semibold text-slate-200">Moto di Rotazione (Dì / Notte)</span>
-                <button id="btn-rotation" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
-                    ⏸ In Rotazione
-                </button>
+    <!-- COLONNA SINISTRA IMPILATA: Riquadro Orbita in alto + Controlli sotto (senza scroll) -->
+    <aside class="fixed top-[68px] bottom-2.5 left-2.5 z-20 flex flex-col justify-between gap-2 w-[360px] max-w-[calc(100vw-1.25rem)] pointer-events-none">
+        
+        <div class="flex flex-col gap-2 pointer-events-auto">
+            <!-- RIQUADRO POSIZIONE NELL'ORBITA (Spostato sopra il riquadro a sinistra) -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl text-slate-100">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                        🪐 Posizione nell'Orbita
+                    </span>
+                    <span class="text-[11px] text-slate-400">Asse inclinato 23,4°</span>
+                </div>
+
+                <!-- Canvas 2D della Rivoluzione della Terra attorno al Sole -->
+                <div class="relative w-full h-[112px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden mb-2">
+                    <canvas id="orbitMiniCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Spiegazione Perpendicolarità Raggi -->
+                <div class="flex items-start gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500 mt-1 shrink-0 animate-pulse"></span>
+                    <div>
+                        <strong id="subsolar-title" class="block text-[13px] text-orange-300 leading-tight">Raggi a 90° sul Tropico del Cancro</strong>
+                        <p id="subsolar-detail" class="text-xs text-slate-300 leading-snug mt-0.5">
+                            L'emisfero boreale è inclinato verso il Sole: il Circolo Polare Artico resta tutto illuminato (24h di dì).
+                        </p>
+                    </div>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-[11px] text-slate-400">Velocità:</span>
-                <input type="range" id="rotation-speed" min="0" max="3" step="0.1" value="0.7" class="flex-1 cursor-pointer">
+
+            <!-- RIQUADRO CONTROLLI: Declinazione + Punto P + Elementi Visibili -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
+                
+                <!-- 1. Declinazione Solare con Badge a Larghezza Fissa -->
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <div class="flex justify-between items-center gap-2 mb-1">
+                        <span class="text-[13px] font-semibold text-slate-200 whitespace-nowrap">Inclinazione Raggi (δ):</span>
+                        <span id="declination-badge" class="w-[72px] text-center shrink-0 tabular-nums text-[13px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+23,4°</span>
+                    </div>
+                    <p id="season-desc" class="text-xs text-amber-200/95 mb-1.5 font-medium truncate">Solstizio d'Estate (21 Giugno)</p>
+                    <input type="range" id="declination-slider" min="-23.44" max="23.44" step="0.02" value="23.44" class="w-full cursor-pointer h-1.5 block">
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                        <span>-23,4° (Dic)</span>
+                        <span>0° (Equinozi)</span>
+                        <span>+23,4° (Giu)</span>
+                    </div>
+                </div>
+
+                <!-- 2. Osservatore Punto Rosso P -->
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-rose-500/30">
+                    <div class="flex justify-between items-center gap-2 mb-1">
+                        <span class="text-[13px] font-semibold text-rose-300 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block shrink-0"></span>
+                            Latitudine Punto P:
+                        </span>
+                        <span id="obs-lat-badge" class="w-[72px] text-center shrink-0 tabular-nums text-[13px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">45,0° N</span>
+                    </div>
+                    <input type="range" id="obs-lat-slider" min="-90" max="90" step="0.5" value="45" class="w-full cursor-pointer h-1.5 my-1 block" style="accent-color: #f43f5e;">
+                    <div class="flex items-center justify-between gap-2 mt-1.5">
+                        <button id="btn-obs-meridian" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white transition flex items-center gap-1.5 shrink-0">
+                            <span id="obs-anim-icon">▶</span> <span id="obs-anim-text">Muovi P</span>
+                        </button>
+                        <div class="text-xs text-right truncate">
+                            <span class="text-slate-400">Durata dì: </span>
+                            <strong id="daylight-duration" class="text-amber-300 tabular-nums">15h 26m</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Elementi Geometrici (Griglia Compatta 2x3) -->
+                <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 pt-1 border-t border-slate-800 text-xs text-slate-200">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-tropics" checked class="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer">
+                        <span class="truncate">Tropici (±23,4°)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-polars" checked class="w-3.5 h-3.5 rounded accent-cyan-400 cursor-pointer">
+                        <span class="truncate">Circoli Polari</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-terminator" checked class="w-3.5 h-3.5 rounded accent-yellow-300 cursor-pointer">
+                        <span class="truncate">Circolo Illuminaz.</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-rays" checked class="w-3.5 h-3.5 rounded accent-orange-500 cursor-pointer">
+                        <span class="truncate">Raggi e 90° suolo</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
+                        <input type="checkbox" id="chk-labels" checked class="w-3.5 h-3.5 rounded accent-slate-400 cursor-pointer">
+                        <span>Mostra etichette 3D sul globo</span>
+                    </label>
+                </div>
             </div>
         </div>
 
-        <!-- Sezione 2B: Osservatore P (Punto Rosso sul Meridiano) -->
-        <div class="mb-4 bg-slate-800/60 p-3 rounded-xl border border-rose-500/30">
-            <div class="flex justify-between items-center mb-1">
-                <span class="text-xs font-semibold text-rose-300 flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                    Latitudine Punto Rosso (P)
-                </span>
-                <span id="obs-lat-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">45° N</span>
-            </div>
-            
-            <input type="range" id="obs-lat-slider" min="-90" max="90" step="0.5" value="45" class="w-full cursor-pointer my-1.5" style="accent-color: #f43f5e;">
-            
-            <div class="flex justify-between text-[10px] text-slate-400 mb-2">
-                <span>90° S (Polo Sud)</span>
-                <span>0° (Equatore)</span>
-                <span>90° N (Polo Nord)</span>
-            </div>
-
-            <button id="btn-obs-meridian" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-rose-600/90 hover:bg-rose-500 text-white transition flex items-center justify-center gap-1.5 mb-2">
-                <span id="obs-anim-icon">▶</span> <span id="obs-anim-text">Muovi Punto P sul Meridiano</span>
-            </button>
-
-            <div class="text-[11px] bg-slate-900/70 rounded-lg p-2 border border-slate-700/60 flex justify-between items-center">
-                <span class="text-slate-400">Durata del dì a questa latitudine:</span>
-                <strong id="daylight-duration" class="text-amber-300">15h 26m</strong>
-            </div>
-        </div>
-
-        <!-- Sezione 3: Elementi Visibili (Checkbox) -->
-        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/50 space-y-2">
-            <span class="block text-xs font-semibold text-slate-200 mb-1">Elementi Geometrici</span>
-            
-            <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                <input type="checkbox" id="chk-tropics" checked class="w-4 h-4 rounded accent-amber-500 cursor-pointer">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-                    Tropici (Cancro e Capricorno ±23,4°)
-                </span>
-            </label>
-
-            <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                <input type="checkbox" id="chk-polars" checked class="w-4 h-4 rounded accent-cyan-400 cursor-pointer">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
-                    Circoli Polari (Artico e Antartico ±66,6°)
-                </span>
-            </label>
-
-            <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                <input type="checkbox" id="chk-terminator" checked class="w-4 h-4 rounded accent-yellow-300 cursor-pointer">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 inline-block"></span>
-                    Circolo di Illuminazione
-                </span>
-            </label>
-
-            <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                <input type="checkbox" id="chk-rays" checked class="w-4 h-4 rounded accent-orange-500 cursor-pointer">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
-                    Raggi Solari e Angolo 90° al suolo
-                </span>
-            </label>
-
-            <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                <input type="checkbox" id="chk-labels" checked class="w-4 h-4 rounded accent-slate-400 cursor-pointer">
-                <span>Etichette 3D su schermo</span>
-            </label>
+        <!-- Crediti Didattici -->
+        <div class="pointer-events-none bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-3 py-1 rounded-full text-xs text-slate-300 shadow-lg w-fit">
+            Progetto didattico di <strong class="text-slate-100">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
         </div>
     </aside>
 
-    <!-- Pulsante riapertura su mobile -->
-    <button id="open-panel-btn" class="hidden fixed top-3 left-3 z-20 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-semibold text-amber-400 shadow-lg">
-        ☰ Controlli
-    </button>
-
-    <!-- Box Informativo Didattico in Basso a Destra -->
-    <div id="info-callout" class="fixed bottom-3 right-3 z-10 max-w-xs sm:max-w-sm bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-xl p-3 text-xs shadow-xl pointer-events-none">
-        <div class="flex items-center gap-2 mb-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
-            <strong id="subsolar-title" class="text-orange-300">Raggi perpendicolari (90°) al Tropico del Cancro</strong>
-        </div>
-        <p id="subsolar-detail" class="text-[11px] text-slate-300 leading-relaxed">
-            Il raggio solare centrale colpisce il suolo formando un angolo retto (90°) a <strong>23,4° Nord</strong>. Il Circolo di Illuminazione è tangente ai due Circoli Polari.
-        </p>
+    <!-- Suggerimento Interazione in basso a destra -->
+    <div class="fixed bottom-2.5 right-2.5 z-20 pointer-events-none bg-slate-900/75 backdrop-blur-md border border-slate-700/60 px-3 py-1.5 rounded-full text-xs text-slate-300 shadow-lg">
+        Trascina il globo per ruotare • Rotellina per zoom
     </div>
 
     <script>
@@ -220,8 +204,8 @@
         scene.background = new THREE.Color(0x090f1d);
 
         const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
-        // Posizionamento frontale leggermente inclinato per vedere reticolato, poli e raggi da destra
-        camera.position.set(1.5, 4.2, 16.5);
+        // Spostiamo leggermente a destra la Terra posizionando la camera e il target verso sinistra (-2.1)
+        camera.position.set(-0.6, 3.8, 16.5);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -229,14 +213,15 @@
         container.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(-2.1, -0.2, 0);
         controls.enableDamping = true;
         controls.dampingFactor = 0.06;
         controls.minDistance = 8;
         controls.maxDistance = 30;
+        controls.update();
 
-        // Costanti astronomiche e geometriche
-        const R = 4.2; // Raggio sfera terrestre
-        const OBLIQUITY = 23.44; // Inclinazione eclittica in gradi
+        const R = 4.1;
+        const OBLIQUITY = 23.44;
 
         // --- 2. STELLE DI SFONDO ---
         const starGeo = new THREE.BufferGeometry();
@@ -251,17 +236,13 @@
             starPos[i + 2] = r * Math.cos(phi);
         }
         starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-        const starMat = new THREE.PointsMaterial({ color: 0xcbd5e1, size: 0.25, transparent: true, opacity: 0.7 });
-        scene.add(new THREE.Points(starGeo, starMat));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcbd5e1, size: 0.25, transparent: true, opacity: 0.7 })));
 
-        // --- 3. SFERA TERRESTRE CON SHADER PERSONALIZZATO DÌ / NOTTE ---
-        // Usiamo uno ShaderMaterial per garantire un confine Dì/Notte nitido, fisicamente esatto
-        // e ben leggibile anche con il reticolato sovrapposto.
+        // --- 3. SFERA TERRESTRE CON SHADER DÌ / NOTTE ---
         const earthUniforms = {
             sunDir: { value: new THREE.Vector3(1, 0, 0).normalize() },
-            dayColor: { value: new THREE.Color(0x38bdf8) },     // Azzurro oceano illuminato
-            twilightColor: { value: new THREE.Color(0x0284c7) },
-            nightColor: { value: new THREE.Color(0x0f172a) }    // Blu notte profondo
+            dayColor: { value: new THREE.Color(0x38bdf8) },
+            nightColor: { value: new THREE.Color(0x0f172a) }
         };
 
         const earthShaderMat = new THREE.ShaderMaterial({
@@ -278,7 +259,6 @@
             fragmentShader: `
                 uniform vec3 sunDir;
                 uniform vec3 dayColor;
-                uniform vec3 twilightColor;
                 uniform vec3 nightColor;
                 varying vec3 vWorldNormal;
                 varying vec2 vUv;
@@ -287,7 +267,6 @@
                     vec3 N = normalize(vWorldNormal);
                     float intensity = dot(N, normalize(sunDir));
 
-                    // Continenti stilizzati procedurali leggeri per dare percezione della rotazione
                     float lon = vUv.x * 6.2831853;
                     float lat = (vUv.y - 0.5) * 3.1415926;
                     float landPattern = sin(lon * 3.0 + sin(lat * 4.0)) * cos(lat * 3.0 - cos(lon * 2.0));
@@ -296,14 +275,12 @@
                     vec3 baseDay = isLand ? vec3(0.28, 0.72, 0.45) : dayColor;
                     vec3 baseNight = isLand ? vec3(0.08, 0.16, 0.18) : nightColor;
 
-                    // Calcolo illuminazione con leggero gradiente atmosferico al terminatore
                     float diffuse = max(intensity, 0.0);
                     float litFactor = smoothstep(-0.04, 0.06, intensity);
 
                     vec3 dayLit = baseDay * (0.55 + 0.55 * diffuse);
                     vec3 finalColor = mix(baseNight, dayLit, litFactor);
 
-                    // Bagliore caldissimo sottile lungo il crepuscolo
                     float twilight = exp(-pow(intensity * 18.0, 2.0)) * 0.18;
                     finalColor += vec3(0.98, 0.55, 0.2) * twilight;
 
@@ -316,19 +293,17 @@
         const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 64), earthShaderMat);
         scene.add(earthMesh);
 
-        // --- 4. GRUPPO ROTANTE DELLA TERRA (Reticolato, Paralleli Notevoli, Punto Test) ---
+        // --- 4. RETICOLATO E PARALLELI NOTEVOLI ---
         const rotatingEarthGroup = new THREE.Group();
         scene.add(rotatingEarthGroup);
 
-        // Helper per creare cerchi di latitudine (paralleli)
         function createParallelLine(latDeg, color, opacity = 0.5, dashed = false) {
             const phi = THREE.MathUtils.degToRad(latDeg);
             const r = (R + 0.015) * Math.cos(phi);
             const y = (R + 0.015) * Math.sin(phi);
             const pts = [];
-            const segments = 96;
-            for (let i = 0; i <= segments; i++) {
-                const theta = (i / segments) * Math.PI * 2;
+            for (let i = 0; i <= 96; i++) {
+                const theta = (i / 96) * Math.PI * 2;
                 pts.push(new THREE.Vector3(r * Math.sin(theta), y, r * Math.cos(theta)));
             }
             const geo = new THREE.BufferGeometry().setFromPoints(pts);
@@ -340,26 +315,25 @@
             return line;
         }
 
-        // Helper per creare meridiani
         function createMeridianLine(lonDeg, color, opacity = 0.35) {
             const lambda = THREE.MathUtils.degToRad(lonDeg);
             const pts = [];
-            const segments = 64;
-            for (let i = 0; i <= segments; i++) {
-                const polar = (i / segments) * Math.PI;
+            for (let i = 0; i <= 64; i++) {
+                const polar = (i / 64) * Math.PI;
                 pts.push(new THREE.Vector3(
                     (R + 0.012) * Math.sin(polar) * Math.sin(lambda),
                     (R + 0.012) * Math.cos(polar),
                     (R + 0.012) * Math.sin(polar) * Math.cos(lambda)
                 ));
             }
-            const geo = new THREE.BufferGeometry().setFromPoints(pts);
-            return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+            return new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints(pts),
+                new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+            );
         }
 
-        // Reticolato standard (ogni 15°)
         for (let lat = -75; lat <= 75; lat += 15) {
-            if (lat === 0) continue; // Equatore aggiunto a parte
+            if (lat === 0) continue;
             rotatingEarthGroup.add(createParallelLine(lat, 0xffffff, 0.22, false));
         }
         for (let lon = 0; lon < 360; lon += 15) {
@@ -367,58 +341,51 @@
             rotatingEarthGroup.add(createMeridianLine(lon, isGreenwich ? 0xf87171 : 0xffffff, isGreenwich ? 0.75 : 0.22));
         }
 
-        // Equatore (0°)
-        const equatorLine = createParallelLine(0, 0xfef08a, 0.9, false);
-        rotatingEarthGroup.add(equatorLine);
+        rotatingEarthGroup.add(createParallelLine(0, 0xfef08a, 0.9, false));
 
-        // Paralleli notevoli (Gruppi separati per toggle visibilità)
         const tropicsGroup = new THREE.Group();
-        const tropicCancer = createParallelLine(OBLIQUITY, 0xfbbf24, 0.95, true);
-        const tropicCapricorn = createParallelLine(-OBLIQUITY, 0xfbbf24, 0.95, true);
-        tropicsGroup.add(tropicCancer, tropicCapricorn);
+        tropicsGroup.add(
+            createParallelLine(OBLIQUITY, 0xfbbf24, 0.95, true),
+            createParallelLine(-OBLIQUITY, 0xfbbf24, 0.95, true)
+        );
         rotatingEarthGroup.add(tropicsGroup);
 
         const polarsGroup = new THREE.Group();
-        const arcticCircle = createParallelLine(90 - OBLIQUITY, 0x22d3ee, 0.95, true);
-        const antarcticCircle = createParallelLine(-(90 - OBLIQUITY), 0x22d3ee, 0.95, true);
-        polarsGroup.add(arcticCircle, antarcticCircle);
+        polarsGroup.add(
+            createParallelLine(90 - OBLIQUITY, 0x22d3ee, 0.95, true),
+            createParallelLine(-(90 - OBLIQUITY), 0x22d3ee, 0.95, true)
+        );
         rotatingEarthGroup.add(polarsGroup);
 
-        // Punto di osservazione rotante (Punto Rosso P) posizionabile lungo il meridiano di Greenwich (lon = 0°)
+        // Osservatore Punto P
         let currentObsLatDeg = 45;
         const obsPoint = new THREE.Mesh(
             new THREE.SphereGeometry(0.15, 20, 20),
             new THREE.MeshBasicMaterial({ color: 0xf43f5e })
         );
-        // Alone luminoso attorno al punto P per renderlo ben visibile anche nella notte
         const obsHalo = new THREE.Mesh(
             new THREE.RingGeometry(0.18, 0.26, 24),
             new THREE.MeshBasicMaterial({ color: 0xfda4af, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
         obsPoint.add(obsHalo);
 
-        // Parallelo tratteggiato rosso che mostra la traiettoria di P durante la rotazione
         let obsParallelLine = createParallelLine(currentObsLatDeg, 0xf43f5e, 0.8, true);
-        rotatingEarthGroup.add(obsParallelLine);
-        rotatingEarthGroup.add(obsPoint);
+        rotatingEarthGroup.add(obsParallelLine, obsPoint);
 
         function updateObserverPosition(latDeg) {
             currentObsLatDeg = latDeg;
             const latRad = THREE.MathUtils.degToRad(latDeg);
             const r = (R + 0.055) * Math.cos(latRad);
             const y = (R + 0.055) * Math.sin(latRad);
-            
-            // Posiziona sul meridiano 0° (asse Z positivo nel sistema locale rotante)
+
             obsPoint.position.set(0, y, r);
             obsHalo.lookAt(new THREE.Vector3(0, y * 2, r * 2));
 
-            // Aggiorna il parallelo di rotazione del punto P
             rotatingEarthGroup.remove(obsParallelLine);
             obsParallelLine.geometry.dispose();
             obsParallelLine = createParallelLine(latDeg, 0xf43f5e, 0.75, true);
             rotatingEarthGroup.add(obsParallelLine);
 
-            // Aggiorna badge latitudine e calcolo astronomico durata del dì
             const hem = latDeg > 0.1 ? ' N' : (latDeg < -0.1 ? ' S' : '');
             document.getElementById('obs-lat-badge').textContent = `${Math.abs(latDeg).toFixed(1).replace('.', ',')}°${hem}`;
             updateDaylightDuration();
@@ -428,37 +395,32 @@
             const latRad = THREE.MathUtils.degToRad(currentObsLatDeg);
             const declRad = currentDeclinationRad;
             const durationEl = document.getElementById('daylight-duration');
-
-            // Formula astronomica dell'angolo orario al tramonto: cos(H0) = -tan(lat) * tan(decl)
             const cosH0 = -Math.tan(latRad) * Math.tan(declRad);
 
             if (cosH0 <= -1) {
-                durationEl.textContent = "24h 00m (Sole di mezzanotte)";
-                durationEl.className = "text-amber-300 font-bold";
+                durationEl.textContent = "24h 00m (Sole 24h)";
+                durationEl.className = "text-amber-300 font-bold tabular-nums";
             } else if (cosH0 >= 1) {
-                durationEl.textContent = "0h 00m (Notte polare)";
-                durationEl.className = "text-sky-400 font-bold";
+                durationEl.textContent = "0h 00m (Notte 24h)";
+                durationEl.className = "text-sky-400 font-bold tabular-nums";
             } else {
-                const H0 = Math.acos(cosH0); // in radianti
+                const H0 = Math.acos(cosH0);
                 const hoursDecimal = (2 * H0 / Math.PI) * 12;
                 const hrs = Math.floor(hoursDecimal);
                 const mins = Math.round((hoursDecimal - hrs) * 60);
                 durationEl.textContent = `${hrs}h ${mins.toString().padStart(2, '0')}m`;
-                durationEl.className = "text-emerald-300 font-bold";
+                durationEl.className = "text-emerald-300 font-bold tabular-nums";
             }
         }
 
-        // --- 5. ASSE DI ROTAZIONE FISSO (Verticale lungo Y) ---
-        const axisPoints = [new THREE.Vector3(0, -R - 1.6, 0), new THREE.Vector3(0, R + 1.6, 0)];
-        const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPoints);
+        // --- 5. ASSE E TERMINATORE ---
         const axisLine = new THREE.Line(
-            axisGeo,
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -R - 1.5, 0), new THREE.Vector3(0, R + 1.5, 0)]),
             new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.22, gapSize: 0.14 })
         );
         axisLine.computeLineDistances();
         scene.add(axisLine);
 
-        // Sfere ai Poli
         const poleGeo = new THREE.SphereGeometry(0.11, 16, 16);
         const poleMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
         const northPoleMesh = new THREE.Mesh(poleGeo, poleMat);
@@ -467,27 +429,22 @@
         southPoleMesh.position.set(0, -R, 0);
         scene.add(northPoleMesh, southPoleMesh);
 
-        // --- 6. CIRCOLO DI ILLUMINAZIONE (Terminatore) ---
         const terminatorGroup = new THREE.Group();
         scene.add(terminatorGroup);
-
         const termPoints = [];
         for (let i = 0; i <= 128; i++) {
             const a = (i / 128) * Math.PI * 2;
-            // Cerchio nel piano YZ (perpendicolare all'asse X quando declinazione = 0)
             termPoints.push(new THREE.Vector3(0, (R + 0.045) * Math.cos(a), (R + 0.045) * Math.sin(a)));
         }
-        const terminatorLine = new THREE.Line(
+        terminatorGroup.add(new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(termPoints),
             new THREE.LineBasicMaterial({ color: 0xfef08a, linewidth: 2 })
-        );
-        terminatorGroup.add(terminatorLine);
+        ));
 
-        // --- 7. RAGGI SOLARI PARALLELI E ANGOLO DI 90° AL PUNTO SUBSOLARE ---
+        // --- 6. RAGGI SOLARI E ANGOLO 90° ---
         const solarRaysGroup = new THREE.Group();
         scene.add(solarRaysGroup);
 
-        // Funzione per creare una freccia 3D cilindrica + cono
         function createSunRayArrow(length, color, radius = 0.03) {
             const group = new THREE.Group();
             const shaftLen = length - 0.35;
@@ -495,7 +452,6 @@
                 new THREE.CylinderGeometry(radius, radius, shaftLen, 12),
                 new THREE.MeshBasicMaterial({ color })
             );
-            // Orientiamo lungo -X (proveniente da destra verso sinistra)
             shaft.rotation.z = Math.PI / 2;
             shaft.position.x = -shaftLen / 2;
 
@@ -510,37 +466,25 @@
             return group;
         }
 
-        // Fascio di raggi paralleli superiori e inferiori (nel piano XY)
-        const rayOffsetsY = [-3.4, -2.2, -1.1, 1.1, 2.2, 3.4];
-        rayOffsetsY.forEach(offsetY => {
-            // Calcolo punto di impatto sulla sfera di raggio R per il raggio orizzontale
+        [-3.3, -2.2, -1.1, 1.1, 2.2, 3.3].forEach(offsetY => {
             const impactX = Math.sqrt(Math.max(0, R * R - offsetY * offsetY));
-            const startX = 9.2;
-            const rayLen = startX - impactX - 0.05;
-            const arrow = createSunRayArrow(rayLen, 0xfacc15, 0.024);
+            const startX = 9.0;
+            const arrow = createSunRayArrow(startX - impactX - 0.05, 0xfacc15, 0.024);
             arrow.position.set(startX, offsetY, 0);
             solarRaysGroup.add(arrow);
         });
 
-        // Raggio Centrale (Subsolare) evidenziato in arancione acceso -> colpisce esattamente la superficie a (R, 0, 0) nel sistema ruotato!
-        const centralRayLen = 9.2 - R - 0.04;
-        const centralRay = createSunRayArrow(centralRayLen, 0xf97316, 0.052);
-        centralRay.position.set(9.2, 0, 0);
+        const centralRay = createSunRayArrow(9.0 - R - 0.04, 0xf97316, 0.052);
+        centralRay.position.set(9.0, 0, 0);
         solarRaysGroup.add(centralRay);
 
-        // Prolungamento tratteggiato interno fino al centro della Terra O(0,0,0) per mostrare l'angolo di declinazione
-        const innerRayGeo = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(0, 0, 0),
-            new THREE.Vector3(R, 0, 0)
-        ]);
         const innerRayLine = new THREE.Line(
-            innerRayGeo,
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(R, 0, 0)]),
             new THREE.LineDashedMaterial({ color: 0xf97316, dashSize: 0.18, gapSize: 0.12 })
         );
         innerRayLine.computeLineDistances();
         solarRaysGroup.add(innerRayLine);
 
-        // Punto Subsolare (dove il raggio colpisce perpendicolarmente il suolo)
         const subsolarPoint = new THREE.Mesh(
             new THREE.SphereGeometry(0.15, 20, 20),
             new THREE.MeshBasicMaterial({ color: 0xea580c })
@@ -548,39 +492,21 @@
         subsolarPoint.position.set(R, 0, 0);
         solarRaysGroup.add(subsolarPoint);
 
-        // Piano tangente al suolo nel Punto Subsolare (per visualizzare la superficie locale)
-        const tangentPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.5, 1.5),
-            new THREE.MeshBasicMaterial({
-                color: 0xffffff,
-                transparent: true,
-                opacity: 0.25,
-                side: THREE.DoubleSide,
-                depthWrite: false
-            })
-        );
-        tangentPlane.rotation.y = Math.PI / 2;
-        tangentPlane.position.set(R + 0.01, 0, 0);
-        solarRaysGroup.add(tangentPlane);
-
-        // Simbolo grafico dell'Angolo Retto (90°) tra il piano tangente (asse Y) e il raggio incidente (asse X)
         const sqSize = 0.42;
-        const rightAnglePts = [
-            new THREE.Vector3(R, sqSize, 0),
-            new THREE.Vector3(R + sqSize, sqSize, 0),
-            new THREE.Vector3(R + sqSize, 0, 0)
-        ];
-        const rightAngleCorner = new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints(rightAnglePts),
+        solarRaysGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(R, sqSize, 0),
+                new THREE.Vector3(R + sqSize, sqSize, 0),
+                new THREE.Vector3(R + sqSize, 0, 0)
+            ]),
             new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 2 })
-        );
-        solarRaysGroup.add(rightAngleCorner);
+        ));
 
-        // --- 8. ETICHETTE 3D DINAMICHE SU SCHERMO ---
+        // --- 7. ETICHETTE 3D ---
         const labelsLayer = document.getElementById('labels-layer');
         const labelDefinitions = [
-            { id: 'lbl-pn', text: 'Polo Nord', getPos: () => new THREE.Vector3(0, R + 1.85, 0), color: '#f8fafc', bg: 'rgba(15,23,42,0.75)' },
-            { id: 'lbl-ps', text: 'Polo Sud', getPos: () => new THREE.Vector3(0, -R - 1.85, 0), color: '#f8fafc', bg: 'rgba(15,23,42,0.75)' },
+            { id: 'lbl-pn', text: 'Polo Nord', getPos: () => new THREE.Vector3(0, R + 1.75, 0), color: '#f8fafc', bg: 'rgba(15,23,42,0.75)' },
+            { id: 'lbl-ps', text: 'Polo Sud', getPos: () => new THREE.Vector3(0, -R - 1.75, 0), color: '#f8fafc', bg: 'rgba(15,23,42,0.75)' },
             { id: 'lbl-eq', text: 'Equatore (0°)', getPos: () => new THREE.Vector3(-R * 0.65, 0, R * 0.78), color: '#fef08a', bg: 'rgba(15,23,42,0.7)' },
             { id: 'lbl-tc', text: 'Tropico del Cancro (+23,4°)', group: 'tropics', getPos: () => {
                 const phi = THREE.MathUtils.degToRad(OBLIQUITY);
@@ -598,7 +524,7 @@
                 const phi = THREE.MathUtils.degToRad(-(90 - OBLIQUITY));
                 return new THREE.Vector3(-R * Math.cos(phi) * 0.4, R * Math.sin(phi), R * Math.cos(phi) * 0.95);
             }, color: '#22d3ee', bg: 'rgba(15,23,42,0.75)' },
-            { id: 'lbl-90', text: '90° (Perpendicolare)', group: 'rays', getPos: () => {
+            { id: 'lbl-90', text: '90°', group: 'rays', getPos: () => {
                 const v = new THREE.Vector3(R + 0.65, 0.55, 0);
                 v.applyAxisAngle(new THREE.Vector3(0, 0, 1), currentDeclinationRad);
                 return v;
@@ -622,12 +548,124 @@
             labelElements[def.id] = el;
         });
 
+        // --- 8. MINI-CANVAS ORBITA TERRESTRE (Rivoluzione attorno al Sole) ---
+        const orbitCanvas = document.getElementById('orbitMiniCanvas');
+        const oCtx = orbitCanvas.getContext('2d');
+
+        function drawMiniOrbit(orbAng) {
+            const rect = orbitCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = rect.width || 334;
+            const h = rect.height || 112;
+            if (orbitCanvas.width !== Math.round(w * dpr) || orbitCanvas.height !== Math.round(h * dpr)) {
+                orbitCanvas.width = Math.round(w * dpr);
+                orbitCanvas.height = Math.round(h * dpr);
+            }
+            oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            oCtx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const rx = w * 0.34;
+            const ry = h * 0.31;
+
+            // Orbita ellittica in prospettiva
+            oCtx.beginPath();
+            oCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            oCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            oCtx.setLineDash([4, 4]);
+            oCtx.lineWidth = 1.2;
+            oCtx.stroke();
+            oCtx.setLineDash([]);
+
+            const milestones = [
+                { a: Math.PI / 2, label: '21 Giu', align: 'right', dx: -14, dy: 0 },
+                { a: Math.PI, label: '23 Set', align: 'center', dx: 0, dy: 13 },
+                { a: (3 * Math.PI) / 2, label: '21 Dic', align: 'left', dx: 14, dy: 0 },
+                { a: 0, label: '20 Mar', align: 'center', dx: 0, dy: -11 }
+            ];
+
+            milestones.forEach(m => {
+                const screenAngle = m.a + Math.PI / 2;
+                const mx = cx + Math.cos(screenAngle) * rx;
+                const my = cy - Math.sin(screenAngle) * ry;
+
+                oCtx.beginPath();
+                oCtx.arc(mx, my, 2.5, 0, Math.PI * 2);
+                oCtx.fillStyle = 'rgba(148, 163, 184, 0.6)';
+                oCtx.fill();
+
+                oCtx.font = '600 10.5px Inter, sans-serif';
+                oCtx.fillStyle = '#94a3b8';
+                oCtx.textAlign = m.align;
+                oCtx.textBaseline = 'middle';
+                oCtx.fillText(m.label, mx + m.dx, my + m.dy);
+            });
+
+            // Sole al centro
+            const sunGrad = oCtx.createRadialGradient(cx, cy, 2, cx, cy, 16);
+            sunGrad.addColorStop(0, '#fef08a');
+            sunGrad.addColorStop(0.5, '#f59e0b');
+            sunGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            oCtx.fillStyle = sunGrad;
+            oCtx.beginPath();
+            oCtx.arc(cx, cy, 16, 0, Math.PI * 2);
+            oCtx.fill();
+
+            oCtx.beginPath();
+            oCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+            oCtx.fillStyle = '#facc15';
+            oCtx.fill();
+
+            // Posizione corrente della Terra
+            const earthScreenAng = orbAng + Math.PI / 2;
+            const ex = cx + Math.cos(earthScreenAng) * rx;
+            const ey = cy - Math.sin(earthScreenAng) * ry;
+
+            // Raggio solare diretto dal Sole alla Terra
+            oCtx.beginPath();
+            oCtx.moveTo(cx, cy);
+            oCtx.lineTo(ex, ey);
+            oCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+            oCtx.lineWidth = 1.2;
+            oCtx.stroke();
+
+            // Sfera Terra
+            const er = 7.5;
+            oCtx.beginPath();
+            oCtx.arc(ex, ey, er, 0, Math.PI * 2);
+            oCtx.fillStyle = '#38bdf8';
+            oCtx.fill();
+            oCtx.strokeStyle = '#e0f2fe';
+            oCtx.lineWidth = 1;
+            oCtx.stroke();
+
+            // Asse terrestre inclinato di 23,4° SEMPRE PARALLELO A SE STESSO (verso destra)
+            const tiltRad = THREE.MathUtils.degToRad(23.44);
+            const axisLen = 13.5;
+            const axX = Math.sin(tiltRad) * axisLen;
+            const axY = -Math.cos(tiltRad) * axisLen;
+
+            oCtx.beginPath();
+            oCtx.moveTo(ex - axX, ey - axY);
+            oCtx.lineTo(ex + axX, ey + axY);
+            oCtx.strokeStyle = '#f43f5e';
+            oCtx.lineWidth = 1.8;
+            oCtx.stroke();
+
+            // Puntino Polo Nord (estremità superiore dell'asse)
+            oCtx.beginPath();
+            oCtx.arc(ex + axX, ey + axY, 2, 0, Math.PI * 2);
+            oCtx.fillStyle = '#ffffff';
+            oCtx.fill();
+        }
+
         // --- 9. STATO E AGGIORNAMENTO ASTRONOMICO ---
         let currentDeclinationDeg = 23.44;
         let currentDeclinationRad = THREE.MathUtils.degToRad(currentDeclinationDeg);
         let isRotating = true;
         let isRevolving = false;
-        let orbitalAngle = Math.PI / 2; // Parte da +23,44° (Solstizio d'estate)
+        let orbitalAngle = Math.PI / 2; // PI/2 = Solstizio d'Estate (21 Giugno)
 
         const declSlider = document.getElementById('declination-slider');
         const declBadge = document.getElementById('declination-badge');
@@ -639,53 +677,49 @@
             currentDeclinationDeg = deg;
             currentDeclinationRad = THREE.MathUtils.degToRad(deg);
 
-            // Ruota l'intero gruppo dei raggi solari e il circolo di illuminazione attorno all'asse Z
             solarRaysGroup.rotation.z = currentDeclinationRad;
             terminatorGroup.rotation.z = currentDeclinationRad;
 
-            // Aggiorna direzione luce nello shader Dì/Notte
             const sunDir = new THREE.Vector3(Math.cos(currentDeclinationRad), Math.sin(currentDeclinationRad), 0).normalize();
             earthUniforms.sunDir.value.copy(sunDir);
 
-            // Aggiorna UI numerica e testi didattici
             const sign = deg > 0.05 ? '+' : '';
             declBadge.textContent = `${sign}${deg.toFixed(1).replace('.', ',')}°`;
 
             if (customSeasonText) {
                 seasonDesc.textContent = customSeasonText;
             } else {
-                if (deg > 22.5) seasonDesc.textContent = "Solstizio d'Estate (Emisfero Boreale)";
-                else if (deg < -22.5) seasonDesc.textContent = "Solstizio d'Inverno (Emisfero Boreale)";
+                if (deg > 22.5) seasonDesc.textContent = "Solstizio d'Estate (21 Giugno)";
+                else if (deg < -22.5) seasonDesc.textContent = "Solstizio d'Inverno (21 Dicembre)";
                 else if (Math.abs(deg) < 0.8) seasonDesc.textContent = "Equinozio (Primavera / Autunno)";
                 else if (deg > 0) seasonDesc.textContent = "Semestre Estivo Boreale (Primavera/Estate)";
                 else seasonDesc.textContent = "Semestre Invernale Boreale (Autunno/Inverno)";
             }
 
-            // Aggiorna riquadro esplicativo sulla perpendicolarità ai Tropici
             if (deg > 22.8) {
-                subsolarTitle.textContent = "Raggi perpendicolari (90°) al Tropico del Cancro";
-                subsolarDetail.innerHTML = "Il raggio centrale forma un angolo retto (<strong>90°</strong>) col suolo a <strong>23,4° Nord</strong>. Il Circolo Polare Artico è tutto nel dì (24h di luce), l'Antartico è tutto nella notte.";
+                subsolarTitle.textContent = "Raggi a 90° sul Tropico del Cancro";
+                subsolarDetail.textContent = "L'emisfero boreale è rivolto verso il Sole: il Circolo Polare Artico resta tutto illuminato (24h di dì).";
             } else if (deg < -22.8) {
-                subsolarTitle.textContent = "Raggi perpendicolari (90°) al Tropico del Capricorno";
-                subsolarDetail.innerHTML = "Il raggio centrale forma un angolo retto (<strong>90°</strong>) col suolo a <strong>23,4° Sud</strong>. Il Circolo Polare Antartico è tutto nel dì, l'Artico è tutto nella notte (24h di buio).";
+                subsolarTitle.textContent = "Raggi a 90° sul Tropico del Capricorno";
+                subsolarDetail.textContent = "L'emisfero australe è rivolto verso il Sole: il Circolo Polare Artico è tutto nell'ombra (notte polare).";
             } else if (Math.abs(deg) < 0.6) {
-                subsolarTitle.textContent = "Raggi perpendicolari (90°) all'Equatore";
-                subsolarDetail.innerHTML = "Agli equinozi il raggio perpendicolare colpisce l'<strong>Equatore (0°)</strong>. Il Circolo di Illuminazione passa esattamente per i Poli: 12 ore di dì e 12 ore di notte ovunque.";
+                subsolarTitle.textContent = "Raggi a 90° sull'Equatore (0°)";
+                subsolarDetail.textContent = "Il Circolo di Illuminazione passa per entrambi i Poli: 12 ore di dì e 12 ore di notte su tutta la Terra.";
             } else {
                 const hem = deg > 0 ? 'Nord' : 'Sud';
-                subsolarTitle.textContent = `Raggi perpendicolari (90°) a ${Math.abs(deg).toFixed(1).replace('.', ',')}° ${hem}`;
-                subsolarDetail.innerHTML = `Il punto subsolare si sposta tra i due Tropici durante l'anno. Solo nella fascia intertropicale il Sole può raggiungere lo zenit (90°).`;
+                subsolarTitle.textContent = `Raggi a 90° a ${Math.abs(deg).toFixed(1).replace('.', ',')}° ${hem}`;
+                subsolarDetail.textContent = "Durante il moto di rivoluzione attorno al Sole, il punto subsolare si sposta tra i due Tropici.";
             }
 
             updateDaylightDuration();
+            drawMiniOrbit(orbitalAngle);
         }
 
-        // --- 10. EVENTI INTERFACCIA UTENTE ---
+        // --- 10. EVENTI UI ---
         declSlider.addEventListener('input', (e) => {
             stopRevolution();
             clearPresetActive();
             const val = parseFloat(e.target.value);
-            // Sincronizza angolo orbitale per eventuale ripresa fluida
             orbitalAngle = Math.asin(Math.max(-1, Math.min(1, val / OBLIQUITY)));
             setSolarDeclination(val);
         });
@@ -694,7 +728,7 @@
         function clearPresetActive() {
             presetBtns.forEach(b => {
                 b.classList.remove('bg-amber-500', 'text-slate-950', 'active');
-                b.classList.add('bg-slate-700/80', 'text-slate-200');
+                b.classList.add('text-slate-300');
             });
         }
 
@@ -702,18 +736,17 @@
             btn.addEventListener('click', () => {
                 stopRevolution();
                 clearPresetActive();
-                btn.classList.remove('bg-slate-700/80', 'text-slate-200');
+                btn.classList.remove('text-slate-300');
                 btn.classList.add('bg-amber-500', 'text-slate-950', 'active');
 
                 const deg = parseFloat(btn.dataset.deg);
                 const seasonText = btn.dataset.season;
+                orbitalAngle = parseFloat(btn.dataset.angle);
                 declSlider.value = deg;
-                orbitalAngle = Math.asin(Math.max(-1, Math.min(1, deg / OBLIQUITY)));
                 setSolarDeclination(deg, seasonText);
             });
         });
 
-        // Pulsante Moto di Rivoluzione
         const btnRevolution = document.getElementById('btn-revolution');
         const revIcon = document.getElementById('rev-icon');
         const revText = document.getElementById('rev-text');
@@ -721,7 +754,7 @@
         function stopRevolution() {
             isRevolving = false;
             revIcon.textContent = '▶';
-            revText.textContent = 'Simula Moto di Rivoluzione';
+            revText.textContent = 'Rivoluzione';
             btnRevolution.classList.remove('bg-amber-600', 'hover:bg-amber-500');
             btnRevolution.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
         }
@@ -731,7 +764,7 @@
             if (isRevolving) {
                 clearPresetActive();
                 revIcon.textContent = '⏸';
-                revText.textContent = 'Ferma Rivoluzione';
+                revText.textContent = 'Pausa';
                 btnRevolution.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
                 btnRevolution.classList.add('bg-amber-600', 'hover:bg-amber-500');
             } else {
@@ -739,24 +772,20 @@
             }
         });
 
-        // Pulsante Moto di Rotazione
         const btnRotation = document.getElementById('btn-rotation');
-        const rotSpeedSlider = document.getElementById('rotation-speed');
-
         btnRotation.addEventListener('click', () => {
             isRotating = !isRotating;
             if (isRotating) {
-                btnRotation.textContent = '⏸ In Rotazione';
+                btnRotation.innerHTML = '<span>⏸</span> <span>Rotazione</span>';
                 btnRotation.classList.remove('bg-slate-700');
                 btnRotation.classList.add('bg-emerald-600');
             } else {
-                btnRotation.textContent = '▶ Avvia Rotazione';
+                btnRotation.innerHTML = '<span>▶</span> <span>Rotazione</span>';
                 btnRotation.classList.remove('bg-emerald-600');
                 btnRotation.classList.add('bg-slate-700');
             }
         });
 
-        // Controlli Punto Rosso P lungo il meridiano
         const obsLatSlider = document.getElementById('obs-lat-slider');
         const btnObsMeridian = document.getElementById('btn-obs-meridian');
         const obsAnimIcon = document.getElementById('obs-anim-icon');
@@ -767,7 +796,7 @@
         function stopObsMovement() {
             isObsMoving = false;
             obsAnimIcon.textContent = '▶';
-            obsAnimText.textContent = 'Muovi Punto P sul Meridiano';
+            obsAnimText.textContent = 'Muovi P';
             btnObsMeridian.classList.remove('bg-amber-600', 'hover:bg-amber-500');
             btnObsMeridian.classList.add('bg-rose-600/90', 'hover:bg-rose-500');
         }
@@ -781,7 +810,7 @@
             isObsMoving = !isObsMoving;
             if (isObsMoving) {
                 obsAnimIcon.textContent = '⏸';
-                obsAnimText.textContent = 'Ferma Punto P';
+                obsAnimText.textContent = 'Ferma P';
                 btnObsMeridian.classList.remove('bg-rose-600/90', 'hover:bg-rose-500');
                 btnObsMeridian.classList.add('bg-amber-600', 'hover:bg-amber-500');
             } else {
@@ -789,38 +818,13 @@
             }
         });
 
-        // Checkbox visibilità
-        document.getElementById('chk-tropics').addEventListener('change', (e) => {
-            tropicsGroup.visible = e.target.checked;
-        });
-        document.getElementById('chk-polars').addEventListener('change', (e) => {
-            polarsGroup.visible = e.target.checked;
-        });
-        document.getElementById('chk-terminator').addEventListener('change', (e) => {
-            terminatorGroup.visible = e.target.checked;
-        });
-        document.getElementById('chk-rays').addEventListener('change', (e) => {
-            solarRaysGroup.visible = e.target.checked;
-        });
-        document.getElementById('chk-labels').addEventListener('change', (e) => {
-            labelsLayer.style.display = e.target.checked ? 'block' : 'none';
-        });
+        document.getElementById('chk-tropics').addEventListener('change', (e) => { tropicsGroup.visible = e.target.checked; });
+        document.getElementById('chk-polars').addEventListener('change', (e) => { polarsGroup.visible = e.target.checked; });
+        document.getElementById('chk-terminator').addEventListener('change', (e) => { terminatorGroup.visible = e.target.checked; });
+        document.getElementById('chk-rays').addEventListener('change', (e) => { solarRaysGroup.visible = e.target.checked; });
+        document.getElementById('chk-labels').addEventListener('change', (e) => { labelsLayer.style.display = e.target.checked ? 'block' : 'none'; });
 
-        // Toggle pannello su schermi piccoli
-        const controlPanel = document.getElementById('control-panel');
-        const togglePanelBtn = document.getElementById('toggle-panel-btn');
-        const openPanelBtn = document.getElementById('open-panel-btn');
-
-        togglePanelBtn.addEventListener('click', () => {
-            controlPanel.classList.add('hidden');
-            openPanelBtn.classList.remove('hidden');
-        });
-        openPanelBtn.addEventListener('click', () => {
-            controlPanel.classList.remove('hidden');
-            openPanelBtn.classList.add('hidden');
-        });
-
-        // --- 11. PROIEZIONE ETICHETTE 3D -> 2D ---
+        // --- 11. PROIEZIONE ETICHETTE 3D ---
         const tempVec = new THREE.Vector3();
         function updateScreenLabels() {
             if (!document.getElementById('chk-labels').checked) return;
@@ -841,7 +845,6 @@
                 tempVec.copy(def.getPos());
                 tempVec.project(camera);
 
-                // Nascondi se dietro la camera
                 if (tempVec.z > 1) {
                     el.style.opacity = '0';
                     return;
@@ -856,34 +859,31 @@
             });
         }
 
-        // --- 12. LOOP PRINCIPALE DI ANIMAZIONE ---
+        // --- 12. LOOP PRINCIPALE ---
         setSolarDeclination(23.44, "Solstizio d'Estate (21 Giugno)");
         updateObserverPosition(45);
 
         function animate() {
             requestAnimationFrame(animate);
 
-            // Moto di rotazione terrestre attorno all'asse Y verticale
             if (isRotating) {
-                const speed = parseFloat(rotSpeedSlider.value) * 0.015;
+                const speed = 0.011;
                 rotatingEarthGroup.rotation.y += speed;
                 earthMesh.rotation.y += speed;
             }
 
-            // Moto di rivoluzione (variazione sinusoidale continua della declinazione solare)
             if (isRevolving) {
-                orbitalAngle += 0.008;
+                orbitalAngle = (orbitalAngle + 0.008) % (Math.PI * 2);
                 const newDecl = OBLIQUITY * Math.sin(orbitalAngle);
                 declSlider.value = newDecl;
                 setSolarDeclination(newDecl);
             }
 
-            // Movimento automatico del Punto Rosso P lungo il meridiano (da Polo Sud a Polo Nord e ritorno)
             if (isObsMoving) {
                 let nextLat = currentObsLatDeg + 0.35 * obsMoveDir;
                 if (nextLat >= 90) { nextLat = 90; obsMoveDir = -1; }
                 if (nextLat <= -90) { nextLat = -90; obsMoveDir = 1; }
-                obsLatSlider.value = nextLat;
+                obsLatSlider.value = nextLat.toFixed(1);
                 updateObserverPosition(nextLat);
             }
 
@@ -894,12 +894,14 @@
 
         window.onload = function () {
             animate();
+            drawMiniOrbit(orbitalAngle);
         };
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            drawMiniOrbit(orbitalAngle);
         });
     </script>
 </body>
