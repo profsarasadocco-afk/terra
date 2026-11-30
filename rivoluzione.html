@@ -42,7 +42,7 @@
             </div>
             <div>
                 <h1 class="text-sm sm:text-base font-extrabold text-sky-400 leading-none">Moti di Rivoluzione: Terra e Luna</h1>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Vista dall'alto sul Polo Nord • Rivoluzione terrestre + Rivoluzione lunare</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Vista dall'alto sul Polo Nord • Orbite ellittiche e precessione degli apsidi</p>
             </div>
         </div>
 
@@ -61,6 +61,9 @@
 
         <!-- Controlli Play/Pausa e Reset -->
         <div class="flex items-center gap-2">
+            <button id="btn-simplifications" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 shadow-md" title="Leggi le semplificazioni didattiche adottate nel modello">
+                <span>ℹ️</span> <span>Semplificazioni attuate</span>
+            </button>
             <button id="btn-play-pause" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition flex items-center gap-1.5 shadow-md">
                 <span id="play-icon">⏸</span> <span id="play-text">Pausa</span>
             </button>
@@ -69,6 +72,43 @@
             </button>
         </div>
     </header>
+
+    <!-- FINESTRA MODALE: SEMPLIFICAZIONI DIDATTICHE ATTUATE -->
+    <div id="simplifications-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                    <span>ℹ️</span> Semplificazioni didattiche attuate nel modello
+                </h2>
+                <button id="btn-close-simplifications" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-[13px] text-slate-300 leading-relaxed max-h-[68vh] overflow-y-auto pr-1">
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-fuchsia-300 mb-1">1. Dimensioni, eccentricità e forma della scia fuori scala</div>
+                    <p>Nella realtà la distanza Terra–Sole (150 milioni di km) è circa <strong>390 volte</strong> maggiore della distanza Terra–Luna (384.400 km), e la Terra viaggia a 30 km/s contro 1 km/s della Luna. Per questo nella realtà la traiettoria della Luna attorno al Sole non torna mai indietro e non forma ondulazioni pronunciate, ma è sempre una curva <strong>strettamente concava verso il Sole</strong>. Anche le eccentricità delle ellissi sono state accentuate per rendere ben visibili Perielio/Afelio e Perigeo/Apogeo.</p>
+                </div>
+
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-sky-300 mb-1">2. Assenza dell'oscillazione attorno al baricentro Terra–Luna</div>
+                    <p>Nel modello la Luna ruota attorno al centro geometrico della Terra. In realtà entrambi i corpi ruotano attorno al loro <strong>centro di massa comune (baricentro)</strong>, situato a circa 4.670 km dal centro terrestre (dentro il mantello): è il baricentro a percorrere l'orbita ellittica kepleriana, mentre la Terra compie una piccola oscillazione mensile attorno a essa.</p>
+                </div>
+
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-amber-300 mb-1">3. Orbite complanari (inclinazione di 5,14° omessa)</div>
+                    <p>Nella simulazione 2D Terra e Luna giacciono sullo stesso identico piano orbitale, facendo apparire un allineamento perfetto ad ogni Novilunio e Plenilunio. Nella realtà l'orbita lunare è leggermente inclinata di <strong>5,14°</strong> rispetto a quella della Terra: per questo, nella maggior parte dei mesi, la Luna nuova o piena passa poco sopra o poco sotto rispetto al Sole e non provoca eclissi.</p>
+                </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <button id="btn-ok-simplifications" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                    Ho capito
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- PANNELLO INFERIORE SINISTRO: Controlli Velocità, Scie e Contatori Temporali -->
     <div class="fixed bottom-2.5 left-2.5 z-20 flex flex-col gap-2 w-[350px] max-w-[calc(100vw-1.25rem)]">
@@ -174,42 +214,42 @@
         const YEAR_DAYS = 365.256;
         const SIDEREAL_MONTH = 27.3217; // Periodo orbitale rispetto alle stelle fisse
         const SYNODIC_MONTH = 29.5306;  // Periodo tra due fasi uguali (lunazione)
+        const APSIDAL_PRECESSION_YEARS = 8.85; // Periodo di rotazione dell'asse maggiore lunare (~40,7°/anno)
 
         // Velocità angolari (radianti al giorno, senso antiorario visto dal Polo Nord)
         const EARTH_OMEGA = (Math.PI * 2) / YEAR_DAYS;
         const MOON_SIDEREAL_OMEGA = (Math.PI * 2) / SIDEREAL_MONTH;
+        const MOON_APSIS_OMEGA = (Math.PI * 2) / (APSIDAL_PRECESSION_YEARS * YEAR_DAYS);
+        const INITIAL_MOON_APSIS_ANGLE = 0.62; // ~35,5° di inclinazione iniziale rispetto all'asse maggiore terrestre
 
-        // Stato temporale e animazione
+        // Raggi orbitali ed eccentricità (accentuate a scopo didattico per rendere evidente l'ellisse)
+        let earthSemiMajor = 250;
+        let moonSemiMajor = 46;
+        const earthEcc = 0.24; // Eccentricità enfatizzata per mostrare chiaramente l'ellisse e i due fuochi
+        const moonEcc = 0.26;  // Eccentricità enfatizzata dell'orbita lunare attorno alla Terra
+
+        // Stato della simulazione
         let elapsedDays = 0;
         let daysPerSecond = 4.0;
         let isPlaying = true;
-        let lastTimestamp = null;
+        let lastFrameTime = performance.now();
 
         // Scia epicicloidale della Luna
-        let moonTrail = [];
         const MAX_TRAIL_POINTS = 950;
-
-        // Dimensioni visive adattive (fuori scala per chiarezza didattica)
-        let sunR = 30;
-        let earthSemiMajor = 240;
-        let earthEcc = 0.24; // Eccentricità accentuata per enfatizzare l'ellisse (reale ≈ 0,0167)
-        let earthR = 13;
-        let moonSemiMajor = 50;
-        let moonEcc = 0.26;  // Eccentricità accentuata per enfatizzare l'ellisse (reale ≈ 0,0549)
-        let moonR = 5.5;
+        let moonTrail = [];
 
         // Stelle di sfondo
         const stars = [];
-        for (let i = 0; i < 220; i++) {
+        for (let i = 0; i < 240; i++) {
             stars.push({
                 nx: Math.random(),
                 ny: Math.random(),
-                r: Math.random() * 1.4 + 0.3,
+                r: Math.random() * 1.35 + 0.25,
                 alpha: Math.random() * 0.65 + 0.2
             });
         }
 
-        function resizeAll() {
+        function resizeCanvas() {
             const dpr = window.devicePixelRatio || 1;
             width = window.innerWidth;
             height = window.innerHeight;
@@ -218,31 +258,22 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             centerX = width / 2;
-            centerY = height / 2 - 8;
+            centerY = height / 2 + 10;
 
-            const usableH = height - 150;
-            const usableW = width - 80;
+            const usableH = height - 160;
+            const usableW = width - 120;
             const minDim = Math.min(usableW, usableH);
 
-            earthSemiMajor = Math.max(135, Math.min(275, minDim * 0.37));
-            sunR = Math.max(20, Math.min(34, earthSemiMajor * 0.125));
-            earthR = Math.max(10, Math.min(15, earthSemiMajor * 0.056));
-            moonSemiMajor = Math.max(36, Math.min(60, earthSemiMajor * 0.22));
-            moonR = Math.max(4.5, earthR * 0.42);
+            earthSemiMajor = Math.max(135, Math.min(315, minDim * 0.40));
+            moonSemiMajor = Math.max(30, Math.min(54, earthSemiMajor * 0.20));
 
-            // Ricalcola scia se ridimensionato
             rebuildTrail();
         }
 
-        window.addEventListener('resize', resizeAll);
-        resizeAll();
-
-        // Calcola posizioni di Terra e Luna su orbite ellittiche (Prima e Seconda Legge di Keplero)
-        // Il Sole occupa il fuoco destro dell'orbita terrestre -> Perielio a destra (theta = 0), Afelio a sinistra (theta = PI)
-        function getSystemPositions(tDays) {
-            // Anomalia media della Terra
+        // --- 2. CALCOLO POSIZIONI ELLITTICHE (EQUAZIONE DI KEPLERO) ---
+        function getPositionsAtDay(tDays) {
+            // Moto ellittico della Terra attorno al Sole (Sole nel fuoco F1 a +X rispetto al centro dell'ellisse)
             const M_earth = tDays * EARTH_OMEGA;
-            // Risoluzione equazione di Keplero M = E - e*sin(E) per variare anche la velocità orbitale
             let E_earth = M_earth;
             for (let k = 0; k < 4; k++) {
                 E_earth = M_earth + earthEcc * Math.sin(E_earth);
@@ -250,15 +281,17 @@
             const earthSemiMinor = earthSemiMajor * Math.sqrt(1 - earthEcc * earthEcc);
             const earthFocalDist = earthSemiMajor * earthEcc;
 
-            // Coordinate rispetto al Sole (posto nel fuoco F1 in centerX, centerY)
-            // Centro geometrico dell'ellisse spostato a sinistra di earthFocalDist
+            // Perielio a destra (t=0, X = +a - c), Afelio a sinistra (t=anno/2, X = -a - c)
             const ex = centerX - earthFocalDist + earthSemiMajor * Math.cos(E_earth);
             const ey = centerY - earthSemiMinor * Math.sin(E_earth);
             const earthAngle = Math.atan2(centerY - ey, ex - centerX);
 
-            // Moto ellittico della Luna attorno alla Terra (posta nel fuoco destro dell'ellisse lunare)
-            // Al tempo t=0 la Luna è allineata tra Sole e Terra (Novilunio)
-            const M_moon = Math.PI + tDays * MOON_SIDEREAL_OMEGA;
+            // Moto ellittico della Luna attorno alla Terra (posta in uno dei due fuochi dell'ellisse lunare)
+            // L'asse maggiore dell'orbita lunare NON è parallelo a quello terrestre e ruota lentamente (precessione degli apsidi: ~40,7°/anno)
+            const moonApsisAngle = INITIAL_MOON_APSIS_ANGLE + tDays * MOON_APSIS_OMEGA;
+            const anomalisticOmega = MOON_SIDEREAL_OMEGA - MOON_APSIS_OMEGA;
+            const initialMoonAngle = Math.PI; // Allineata con Sole e Terra a t=0 (Novilunio)
+            const M_moon = initialMoonAngle - moonApsisAngle + tDays * anomalisticOmega;
             let E_moon = M_moon;
             for (let k = 0; k < 4; k++) {
                 E_moon = M_moon + moonEcc * Math.sin(E_moon);
@@ -266,8 +299,15 @@
             const moonSemiMinor = moonSemiMajor * Math.sqrt(1 - moonEcc * moonEcc);
             const moonFocalDist = moonSemiMajor * moonEcc;
 
-            const mx = ex - moonFocalDist + moonSemiMajor * Math.cos(E_moon);
-            const my = ey - moonSemiMinor * Math.sin(E_moon);
+            // Coordinate nel sistema di riferimento ruotato dell'ellisse lunare (Perigeo a +X_loc, Apogeo a -X_loc)
+            const locX = -moonFocalDist + moonSemiMajor * Math.cos(E_moon);
+            const locY = -moonSemiMinor * Math.sin(E_moon);
+
+            // Rotazione nello spazio inerziale (Y schermo invertita rispetto agli angoli antiorari)
+            const cosAps = Math.cos(moonApsisAngle);
+            const sinAps = Math.sin(moonApsisAngle);
+            const mx = ex + (locX * cosAps - locY * sinAps);
+            const my = ey - (locX * sinAps + locY * cosAps);
             const moonSiderealAngle = Math.atan2(ey - my, mx - ex);
 
             // Angolo di fase sinodico (0 = Novilunio, PI/2 = Primo Quarto, PI = Plenilunio, 3PI/2 = Ultimo Quarto)
@@ -278,30 +318,27 @@
                 moonSiderealAngle, mx, my,
                 phaseAngle,
                 earthSemiMinor, earthFocalDist,
-                moonSemiMinor, moonFocalDist
+                moonSemiMinor, moonFocalDist, moonApsisAngle
             };
         }
 
         function rebuildTrail() {
             moonTrail = [];
-            const spanDays = Math.min(elapsedDays, 365.25);
-            const steps = Math.min(MAX_TRAIL_POINTS, Math.ceil(spanDays * 2.6));
-            if (steps <= 1) return;
-            for (let i = 0; i <= steps; i++) {
-                const t = elapsedDays - spanDays + (i / steps) * spanDays;
-                const pos = getSystemPositions(t);
+            const spanDays = Math.min(elapsedDays, 380);
+            const steps = Math.min(MAX_TRAIL_POINTS, Math.ceil(spanDays * 2.5));
+            for (let i = steps; i >= 0; i--) {
+                const t = elapsedDays - (i / Math.max(1, steps)) * spanDays;
+                const pos = getPositionsAtDay(t);
                 moonTrail.push({ x: pos.mx, y: pos.my });
             }
         }
 
-        // --- 2. DISEGNO SCENA PRINCIPALE (VISTA DALL'ALTO) ---
+        // --- 3. DISEGNO SCENA PRINCIPALE (ORBITA SOLE-TERRA-LUNA) ---
         function drawMainScene(pos) {
-            const showEllipseDetails = document.getElementById('chk-ellipse-details').checked;
-
-            // Sfondo spazio
-            const bgGrad = ctx.createRadialGradient(centerX, centerY, sunR, centerX, centerY, Math.max(width, height) * 0.8);
-            bgGrad.addColorStop(0, '#0f1d3a');
-            bgGrad.addColorStop(0.55, '#070e20');
+            // Sfondo stellato
+            const bgGrad = ctx.createRadialGradient(centerX, centerY, 20, centerX, centerY, Math.max(width, height) * 0.85);
+            bgGrad.addColorStop(0, '#0d1936');
+            bgGrad.addColorStop(0.55, '#070d1f');
             bgGrad.addColorStop(1, '#03060f');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
@@ -313,9 +350,10 @@
                 ctx.fill();
             });
 
+            const showEllipseDetails = document.getElementById('chk-ellipse-details').checked;
             const earthEllipseCx = centerX - pos.earthFocalDist;
 
-            // 1. Orbita ELLITTICA della Terra attorno al Sole (Sole in uno dei due fuochi)
+            // 1. Orbita ELLITTICA della Terra attorno al Sole
             if (document.getElementById('chk-earth-trail').checked) {
                 ctx.save();
                 ctx.beginPath();
@@ -324,100 +362,123 @@
                 ctx.setLineDash([6, 6]);
                 ctx.lineWidth = 1.6;
                 ctx.stroke();
-                ctx.restore();
-            }
-
-            // Dettagli geometrici dell'ellisse terrestre: Asse Maggiore, Secondo Fuoco, Perielio e Afelio
-            if (showEllipseDetails) {
-                ctx.save();
-                const perihelionX = earthEllipseCx + earthSemiMajor;
-                const aphelionX = earthEllipseCx - earthSemiMajor;
-                const secondFocusX = earthEllipseCx - pos.earthFocalDist;
-
-                // Asse maggiore dell'ellisse terrestre
-                ctx.beginPath();
-                ctx.moveTo(aphelionX, centerY);
-                ctx.lineTo(perihelionX, centerY);
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-                ctx.setLineDash([3, 4]);
-                ctx.lineWidth = 1;
-                ctx.stroke();
                 ctx.setLineDash([]);
 
-                // Secondo fuoco vuoto dell'ellisse (F2)
-                ctx.beginPath();
-                ctx.arc(secondFocusX, centerY, 3, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
-                ctx.fill();
-                ctx.font = '500 9.5px Inter, sans-serif';
-                ctx.fillStyle = 'rgba(253, 224, 71, 0.65)';
-                ctx.textAlign = 'center';
-                ctx.fillText('2° Fuoco', secondFocusX, centerY + 13);
+                if (showEllipseDetails) {
+                    const perihelionX = earthEllipseCx + earthSemiMajor;
+                    const aphelionX = earthEllipseCx - earthSemiMajor;
+                    const focus2X = earthEllipseCx - pos.earthFocalDist;
 
-                // Punto Perielio (più vicino al Sole)
-                ctx.beginPath();
-                ctx.arc(perihelionX, centerY, 3.2, 0, Math.PI * 2);
-                ctx.fillStyle = '#38bdf8';
-                ctx.fill();
-                ctx.font = 'bold 10px Inter, sans-serif';
-                ctx.fillStyle = '#7dd3fc';
-                ctx.textAlign = 'left';
-                ctx.fillText('Perielio (più vicina)', perihelionX + 7, centerY + 3);
+                    // Asse maggiore dell'orbita terrestre
+                    ctx.beginPath();
+                    ctx.moveTo(aphelionX, centerY);
+                    ctx.lineTo(perihelionX, centerY);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.setLineDash([3, 4]);
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
 
-                // Punto Afelio (più lontana dal Sole)
-                ctx.beginPath();
-                ctx.arc(aphelionX, centerY, 3.2, 0, Math.PI * 2);
-                ctx.fillStyle = '#38bdf8';
-                ctx.fill();
+                    // Secondo fuoco vuoto (F2)
+                    ctx.beginPath();
+                    ctx.arc(focus2X, centerY, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.fill();
+                    ctx.font = '500 9.5px Inter, sans-serif';
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Fuoco 2', focus2X, centerY - 8);
+
+                    // Punto Perielio (più vicino al Sole)
+                    ctx.beginPath();
+                    ctx.arc(perihelionX, centerY, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fill();
+                    ctx.font = '700 10.5px Inter, sans-serif';
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Perielio', perihelionX + 7, centerY + 3);
+
+                    // Punto Afelio (più lontano dal Sole)
+                    ctx.beginPath();
+                    ctx.arc(aphelionX, centerY, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fill();
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Afelio', aphelionX - 7, centerY + 3);
+                }
+
+                // Freccia direzione rivoluzione terrestre
+                const arrowAngle = Math.PI * 0.72;
+                const ax = earthEllipseCx + Math.cos(arrowAngle) * earthSemiMajor;
+                const ay = centerY - Math.sin(arrowAngle) * pos.earthSemiMinor;
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.75)';
                 ctx.textAlign = 'right';
-                ctx.fillText('Afelio (più lontana)', aphelionX - 7, centerY + 3);
+                ctx.fillText('↺ Orbita ellittica Terra (365,25g)', ax - 10, ay - 8);
                 ctx.restore();
             }
 
-            // 2. Scia epicicloidale della Luna attorno al Sole
+            // 2. Scia Epicicloidale della Luna attorno al Sole
             if (document.getElementById('chk-moon-trail').checked && moonTrail.length > 1) {
                 ctx.save();
-                ctx.beginPath();
-                for (let i = 0; i < moonTrail.length; i++) {
-                    const pt = moonTrail[i];
-                    if (i === 0) ctx.moveTo(pt.x, pt.y);
-                    else ctx.lineTo(pt.x, pt.y);
+                for (let i = 1; i < moonTrail.length; i++) {
+                    const alpha = (i / moonTrail.length) * 0.85;
+                    ctx.beginPath();
+                    ctx.moveTo(moonTrail[i - 1].x, moonTrail[i - 1].y);
+                    ctx.lineTo(moonTrail[i].x, moonTrail[i].y);
+                    ctx.strokeStyle = `rgba(232, 121, 249, ${alpha})`;
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
                 }
-                ctx.strokeStyle = 'rgba(217, 70, 239, 0.65)';
-                ctx.lineWidth = 1.8;
-                ctx.stroke();
                 ctx.restore();
             }
 
-            // 3. Orbita ELLITTICA istantanea della Luna attorno alla Terra (Terra nel fuoco destro)
-            const moonEllipseCx = pos.ex - pos.moonFocalDist;
+            // 3. Orbita ELLITTICA istantanea della Luna attorno alla Terra (asse maggiore inclinato e in precessione)
+            const cosAps = Math.cos(pos.moonApsisAngle);
+            const sinAps = Math.sin(pos.moonApsisAngle);
+            const moonEllipseCx = pos.ex - pos.moonFocalDist * cosAps;
+            const moonEllipseCy = pos.ey + pos.moonFocalDist * sinAps;
+
             ctx.save();
             ctx.beginPath();
-            ctx.ellipse(moonEllipseCx, pos.ey, moonSemiMajor, pos.moonSemiMinor, 0, 0, Math.PI * 2);
+            ctx.ellipse(moonEllipseCx, moonEllipseCy, moonSemiMajor, pos.moonSemiMinor, -pos.moonApsisAngle, 0, Math.PI * 2);
             ctx.strokeStyle = 'rgba(232, 121, 249, 0.42)';
             ctx.lineWidth = 1.3;
             ctx.stroke();
 
             if (showEllipseDetails) {
-                const perigeeX = moonEllipseCx + moonSemiMajor;
-                const apogeeX = moonEllipseCx - moonSemiMajor;
+                const perigeeX = moonEllipseCx + moonSemiMajor * cosAps;
+                const perigeeY = moonEllipseCy - moonSemiMajor * sinAps;
+                const apogeeX = moonEllipseCx - moonSemiMajor * cosAps;
+                const apogeeY = moonEllipseCy + moonSemiMajor * sinAps;
+
+                // Asse maggiore dell'orbita lunare (mostra che non è parallelo a quello terrestre)
+                ctx.beginPath();
+                ctx.moveTo(apogeeX, apogeeY);
+                ctx.lineTo(perigeeX, perigeeY);
+                ctx.strokeStyle = 'rgba(240, 171, 252, 0.25)';
+                ctx.setLineDash([2, 3]);
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.setLineDash([]);
 
                 ctx.beginPath();
-                ctx.arc(perigeeX, pos.ey, 2.3, 0, Math.PI * 2);
+                ctx.arc(perigeeX, perigeeY, 2.3, 0, Math.PI * 2);
                 ctx.fillStyle = '#f0abfc';
                 ctx.fill();
 
                 ctx.beginPath();
-                ctx.arc(apogeeX, pos.ey, 2.3, 0, Math.PI * 2);
+                ctx.arc(apogeeX, apogeeY, 2.3, 0, Math.PI * 2);
                 ctx.fillStyle = '#f0abfc';
                 ctx.fill();
 
                 ctx.font = '600 9px Inter, sans-serif';
                 ctx.fillStyle = '#f5d0fe';
-                ctx.textAlign = 'left';
-                ctx.fillText('Perigeo', perigeeX + 5, pos.ey - 6);
-                ctx.textAlign = 'right';
-                ctx.fillText('Apogeo', apogeeX - 5, pos.ey - 6);
+                ctx.textAlign = cosAps >= 0 ? 'left' : 'right';
+                ctx.fillText('Perigeo', perigeeX + (cosAps >= 0 ? 5 : -5), perigeeY + (sinAps >= 0 ? -5 : 10));
+                ctx.textAlign = cosAps >= 0 ? 'right' : 'left';
+                ctx.fillText('Apogeo', apogeeX + (cosAps >= 0 ? -5 : 5), apogeeY + (sinAps >= 0 ? 10 : -5));
             }
             ctx.restore();
 
@@ -425,8 +486,8 @@
             if (document.getElementById('chk-sidereal-ref').checked) {
                 ctx.save();
                 ctx.beginPath();
-                ctx.moveTo(pos.ex - moonSemiMajor - pos.moonFocalDist - 14, pos.ey);
-                ctx.lineTo(pos.ex + moonSemiMajor - pos.moonFocalDist + 14, pos.ey);
+                ctx.moveTo(pos.ex - moonSemiMajor - 18, pos.ey);
+                ctx.lineTo(pos.ex + moonSemiMajor + 18, pos.ey);
                 ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
                 ctx.setLineDash([3, 3]);
                 ctx.lineWidth = 1.2;
@@ -435,39 +496,35 @@
                 ctx.font = '600 9.5px Inter, sans-serif';
                 ctx.fillStyle = '#6ee7b7';
                 ctx.textAlign = 'left';
-                ctx.fillText('★ Stelle fisse', pos.ex + moonSemiMajor - pos.moonFocalDist + 18, pos.ey + 11);
+                ctx.fillText('★ Stelle fisse', pos.ex + moonSemiMajor + 22, pos.ey + 11);
                 ctx.restore();
             }
 
-            // 5. Linea di allineamento Sole -> Terra (per mostrare il mese sinodico)
+            // 5. Linea congiungente Sole -> Terra -> Luna (Allineamento sinodico)
             if (document.getElementById('chk-sun-rays').checked) {
                 ctx.save();
-                const distSunEarth = Math.hypot(pos.ex - centerX, pos.ey - centerY);
-                const extLen = distSunEarth + moonSemiMajor + 22;
-                const extX = centerX + Math.cos(pos.earthAngle) * extLen;
-                const extY = centerY - Math.sin(pos.earthAngle) * extLen;
                 ctx.beginPath();
                 ctx.moveTo(centerX, centerY);
-                ctx.lineTo(extX, extY);
-                ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+                ctx.lineTo(pos.ex + Math.cos(pos.earthAngle) * (moonSemiMajor + 14), pos.ey - Math.sin(pos.earthAngle) * (moonSemiMajor + 14));
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
                 ctx.setLineDash([4, 4]);
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
                 ctx.restore();
             }
 
-            // 6. SOLE nel fuoco dell'ellisse terrestre
-            ctx.save();
-            const sunGlow = ctx.createRadialGradient(centerX, centerY, sunR * 0.4, centerX, centerY, sunR * 2.6);
+            // 6. SOLE (nel fuoco F1)
+            const sunR = 26;
+            const sunGlow = ctx.createRadialGradient(centerX, centerY, sunR * 0.4, centerX, centerY, sunR * 2.5);
             sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
             sunGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.35)');
             sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
             ctx.fillStyle = sunGlow;
             ctx.beginPath();
-            ctx.arc(centerX, centerY, sunR * 2.6, 0, Math.PI * 2);
+            ctx.arc(centerX, centerY, sunR * 2.5, 0, Math.PI * 2);
             ctx.fill();
 
-            const sunDisk = ctx.createRadialGradient(centerX - 4, centerY - 4, 2, centerX, centerY, sunR);
+            const sunDisk = ctx.createRadialGradient(centerX - 5, centerY - 5, 2, centerX, centerY, sunR);
             sunDisk.addColorStop(0, '#fef9c3');
             sunDisk.addColorStop(0.6, '#facc15');
             sunDisk.addColorStop(1, '#ea580c');
@@ -479,74 +536,71 @@
             ctx.font = 'bold 11px Inter, sans-serif';
             ctx.fillStyle = '#fde047';
             ctx.textAlign = 'center';
-            ctx.fillText(showEllipseDetails ? 'SOLE (Fuoco F1)' : 'SOLE', centerX, centerY + sunR + 15);
-            ctx.restore();
+            ctx.fillText(showEllipseDetails ? 'SOLE (Fuoco F1)' : 'SOLE', centerX, centerY + sunR + 14);
 
-            // 7. TERRA con emisfero illuminato rivolto verso il Sole
+            // 7. TERRA (con metà illuminata verso il Sole)
+            const earthR = 11.5;
             ctx.save();
             ctx.translate(pos.ex, pos.ey);
+            ctx.rotate(-pos.earthAngle);
 
-            // Lato notturno
+            // Parte illuminata (sinistra, rivolta al Sole)
             ctx.beginPath();
-            ctx.arc(0, 0, earthR, 0, Math.PI * 2);
-            ctx.fillStyle = '#0f172a';
-            ctx.fill();
-
-            // Lato illuminato (rivolto verso il Sole: angolo earthAngle + PI)
-            ctx.save();
-            ctx.rotate(-(pos.earthAngle + Math.PI));
-            ctx.beginPath();
-            ctx.arc(0, 0, earthR, -Math.PI / 2, Math.PI / 2, false);
+            ctx.arc(0, 0, earthR, Math.PI / 2, -Math.PI / 2, false);
             ctx.fillStyle = '#38bdf8';
             ctx.fill();
-            ctx.restore();
+
+            // Parte in ombra (destra, opposta al Sole)
+            ctx.beginPath();
+            ctx.arc(0, 0, earthR, -Math.PI / 2, Math.PI / 2, false);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
 
             ctx.beginPath();
             ctx.arc(0, 0, earthR, 0, Math.PI * 2);
             ctx.strokeStyle = '#bae6fd';
             ctx.lineWidth = 1.4;
             ctx.stroke();
-
-            // Polo Nord al centro
-            ctx.beginPath();
-            ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
             ctx.restore();
 
-            // 8. LUNA con emisfero illuminato rivolto verso il Sole
-            const sunToMoonAng = Math.atan2(centerY - pos.my, pos.mx - centerX);
+            ctx.font = 'bold 10.5px Inter, sans-serif';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.textAlign = 'center';
+            ctx.fillText('Terra', pos.ex, pos.ey + earthR + 13);
+
+            // 8. LUNA (con metà illuminata sempre rivolta verso il Sole)
+            const moonR = 5.5;
+            const sunToMoonAngle = Math.atan2(centerY - pos.my, pos.mx - centerX);
+
             ctx.save();
             ctx.translate(pos.mx, pos.my);
+            ctx.rotate(-sunToMoonAngle);
 
-            // Lato in ombra
+            // Parte illuminata (verso il Sole)
             ctx.beginPath();
-            ctx.arc(0, 0, moonR, 0, Math.PI * 2);
-            ctx.fillStyle = '#1e293b';
-            ctx.fill();
-
-            // Lato illuminato (verso il Sole)
-            ctx.save();
-            ctx.rotate(-(sunToMoonAng + Math.PI));
-            ctx.beginPath();
-            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
+            ctx.arc(0, 0, moonR, Math.PI / 2, -Math.PI / 2, false);
             ctx.fillStyle = '#f8fafc';
             ctx.fill();
-            ctx.restore();
+
+            // Parte in ombra
+            ctx.beginPath();
+            ctx.arc(0, 0, moonR, -Math.PI / 2, Math.PI / 2, false);
+            ctx.fillStyle = '#334155';
+            ctx.fill();
 
             ctx.beginPath();
             ctx.arc(0, 0, moonR, 0, Math.PI * 2);
             ctx.strokeStyle = '#e879f9';
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.2;
             ctx.stroke();
             ctx.restore();
         }
 
-        // --- 3. RIQUADRO ZOOM SINCRONIZZATO (VISTA DALLA TERRA) ---
-        function drawZoomScene(pos) {
+        // --- 4. RIQUADRO ZOOM SINCRONIZZATO: "VISTA DALLA TERRA / FASI LUNARI" ---
+        function drawZoomPanel(pos) {
             const rect = zoomCanvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            const w = rect.width || 284;
+            const w = rect.width || 306;
             const h = rect.height || 126;
             if (zoomCanvas.width !== Math.round(w * dpr) || zoomCanvas.height !== Math.round(h * dpr)) {
                 zoomCanvas.width = Math.round(w * dpr);
@@ -555,143 +609,154 @@
             zCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
             zCtx.clearRect(0, 0, w, h);
 
-            // Sinistra: Schema locale con Sole fisso a sinistra (per vedere chiaramente la fase)
-            const leftCx = w * 0.30;
-            const cy = h * 0.52;
-            const localOrbitR = 38;
+            // Sinistra: Schema locale (Sole fisso a sinistra -> Terra al centro -> Luna ruota attorno)
+            const leftCx = w * 0.28;
+            const leftCy = h * 0.54;
+            const orbitR = 36;
 
-            // Frecce raggi solari da sinistra
-            zCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+            // Raggi solari da sinistra
+            zCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
             zCtx.lineWidth = 1.2;
-            [-26, 0, 26].forEach(dy => {
+            [-22, 0, 22].forEach(dy => {
                 zCtx.beginPath();
-                zCtx.moveTo(8, cy + dy);
-                zCtx.lineTo(24, cy + dy);
+                zCtx.moveTo(8, leftCy + dy);
+                zCtx.lineTo(26, leftCy + dy);
                 zCtx.stroke();
             });
-            zCtx.font = 'bold 9px Inter, sans-serif';
+            zCtx.font = 'bold 9.5px Inter, sans-serif';
             zCtx.fillStyle = '#fde047';
             zCtx.textAlign = 'left';
-            zCtx.fillText('☀ Sole', 6, 13);
+            zCtx.fillText('☀ Sole', 6, 14);
 
-            // Orbita locale
+            // Orbita locale Luna
             zCtx.beginPath();
-            zCtx.arc(leftCx, cy, localOrbitR, 0, Math.PI * 2);
-            zCtx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+            zCtx.arc(leftCx, leftCy, orbitR, 0, Math.PI * 2);
+            zCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            zCtx.lineWidth = 1;
             zCtx.stroke();
 
-            // Terra al centro sinistra
+            // Terra al centro (illuminata a sinistra)
+            const eR = 9;
             zCtx.beginPath();
-            zCtx.arc(leftCx, cy, 10, 0, Math.PI * 2);
-            zCtx.fillStyle = '#0f172a';
-            zCtx.fill();
-            zCtx.beginPath();
-            zCtx.arc(leftCx, cy, 10, Math.PI / 2, -Math.PI / 2, false);
+            zCtx.arc(leftCx, leftCy, eR, Math.PI / 2, -Math.PI / 2, false);
             zCtx.fillStyle = '#38bdf8';
             zCtx.fill();
+            zCtx.beginPath();
+            zCtx.arc(leftCx, leftCy, eR, -Math.PI / 2, Math.PI / 2, false);
+            zCtx.fillStyle = '#1e293b';
+            zCtx.fill();
 
-            // Posizione relativa della Luna (0 = sinistra verso il Sole = Novilunio)
-            const localAng = Math.PI + pos.phaseAngle;
-            const lmx = leftCx + Math.cos(localAng) * localOrbitR;
-            const lmy = cy - Math.sin(localAng) * localOrbitR;
+            // Posizione Luna nel sistema Sole-fisso-a-sinistra (phaseAngle = 0 -> sinistra tra Sole e Terra)
+            const localMoonAng = Math.PI - pos.phaseAngle;
+            const lmx = leftCx + Math.cos(localMoonAng) * orbitR;
+            const lmy = leftCy - Math.sin(localMoonAng) * orbitR;
 
             // Linea di vista Terra -> Luna
             zCtx.beginPath();
-            zCtx.moveTo(leftCx, cy);
+            zCtx.moveTo(leftCx, leftCy);
             zCtx.lineTo(lmx, lmy);
-            zCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            zCtx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
             zCtx.setLineDash([2, 2]);
             zCtx.stroke();
             zCtx.setLineDash([]);
 
-            // Luna nel mini-schema (sempre illuminata a sinistra)
+            // Disco Luna locale (sempre illuminata a sinistra)
+            const mR = 6;
             zCtx.beginPath();
-            zCtx.arc(lmx, lmy, 6, 0, Math.PI * 2);
+            zCtx.arc(lmx, lmy, mR, Math.PI / 2, -Math.PI / 2, false);
+            zCtx.fillStyle = '#f8fafc';
+            zCtx.fill();
+            zCtx.beginPath();
+            zCtx.arc(lmx, lmy, mR, -Math.PI / 2, Math.PI / 2, false);
             zCtx.fillStyle = '#1e293b';
             zCtx.fill();
             zCtx.beginPath();
-            zCtx.arc(lmx, lmy, 6, Math.PI / 2, -Math.PI / 2, false);
-            zCtx.fillStyle = '#f8fafc';
-            zCtx.fill();
+            zCtx.arc(lmx, lmy, mR, 0, Math.PI * 2);
             zCtx.strokeStyle = '#e879f9';
             zCtx.lineWidth = 1.2;
             zCtx.stroke();
 
             // Separatore verticale
             zCtx.beginPath();
-            zCtx.moveTo(w * 0.60, 10);
-            zCtx.lineTo(w * 0.60, h - 10);
-            zCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            zCtx.moveTo(w * 0.56, 10);
+            zCtx.lineTo(w * 0.56, h - 10);
+            zCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            zCtx.lineWidth = 1;
             zCtx.stroke();
 
-            // Destra: DISCO LUNARE COME APPARE NEL CIELO TERRESTRE
-            const diskCx = w * 0.80;
-            const diskR = 32;
+            // Destra: Disco Lunare come appare nel cielo terrestre (Emisfero Boreale)
+            const rightCx = w * 0.78;
+            const rightCy = h * 0.56;
+            const diskR = 30;
 
             zCtx.font = '600 9.5px Inter, sans-serif';
-            zCtx.fillStyle = '#94a3b8';
+            zCtx.fillStyle = '#cbd5e1';
             zCtx.textAlign = 'center';
-            zCtx.fillText('Nel cielo (Em. Boreale)', diskCx, 14);
+            zCtx.fillText('Nel cielo (Em. Boreale)', rightCx, 14);
 
-            // Base scura del disco lunare
+            // Base scura (parte in ombra della Luna)
             zCtx.beginPath();
-            zCtx.arc(diskCx, cy + 4, diskR, 0, Math.PI * 2);
+            zCtx.arc(rightCx, rightCy, diskR, 0, Math.PI * 2);
             zCtx.fillStyle = '#1e293b';
             zCtx.fill();
             zCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
             zCtx.lineWidth = 1;
             zCtx.stroke();
-
-            // Calcolo della forma illuminata (terminatore ellittico)
-            // phaseAngle: 0 = Novilunio, PI/2 = Primo Quarto (destra illuminata), PI = Plenilunio, 3PI/2 = Ultimo Quarto (sinistra illuminata)
+            // Disegno esatto della fase illuminata nel cielo dell'Emisfero Boreale:
+            // "Gobba a ponente Luna crescente" -> al Primo Quarto (PI/2) è illuminata la metà DESTRA, all'Ultimo Quarto (3PI/2) la metà SINISTRA
             const p = pos.phaseAngle;
             zCtx.save();
-            zCtx.translate(diskCx, cy + 4);
             zCtx.beginPath();
-            zCtx.arc(0, 0, diskR, 0, Math.PI * 2);
+            zCtx.arc(rightCx, rightCy, diskR, 0, Math.PI * 2);
             zCtx.clip();
 
             zCtx.fillStyle = '#f8fafc';
             if (p <= Math.PI) {
-                // Fase Crescente (0 -> PI): il lembo destro (-PI/2 a +PI/2) è illuminato
-                const rx = diskR * Math.cos(p);
+                // Fase Crescente (da 0 a PI): semicirconferenza DESTRA illuminata + terminatore ellittico
                 zCtx.beginPath();
-                zCtx.arc(0, 0, diskR, -Math.PI / 2, Math.PI / 2, false);
-                zCtx.ellipse(0, 0, Math.abs(rx), diskR, 0, Math.PI / 2, -Math.PI / 2, rx > 0);
-                zCtx.closePath();
+                zCtx.arc(rightCx, rightCy, diskR, -Math.PI / 2, Math.PI / 2, false);
+                const rx = diskR * Math.cos(p);
+                zCtx.ellipse(rightCx, rightCy, Math.abs(rx), diskR, 0, Math.PI / 2, -Math.PI / 2, rx < 0);
                 zCtx.fill();
             } else {
-                // Fase Calante (PI -> 2PI): il lembo sinistro (+PI/2 a -PI/2) è illuminato
-                const rx = diskR * Math.cos(p);
+                // Fase Calante (da PI a 2PI): semicirconferenza SINISTRA illuminata + terminatore ellittico
                 zCtx.beginPath();
-                zCtx.arc(0, 0, diskR, Math.PI / 2, -Math.PI / 2, false);
-                zCtx.ellipse(0, 0, Math.abs(rx), diskR, 0, -Math.PI / 2, Math.PI / 2, rx < 0);
-                zCtx.closePath();
+                zCtx.arc(rightCx, rightCy, diskR, Math.PI / 2, -Math.PI / 2, false);
+                const rx = diskR * Math.cos(p);
+                zCtx.ellipse(rightCx, rightCy, Math.abs(rx), diskR, 0, -Math.PI / 2, Math.PI / 2, rx > 0);
                 zCtx.fill();
             }
             zCtx.restore();
         }
 
-        // --- 4. AGGIORNAMENTO CONTATORI E BADGE ---
+        // --- 5. AGGIORNAMENTO ETICHETTE UI ---
         function updateUI(pos) {
             document.getElementById('stat-days').textContent = `${elapsedDays.toFixed(1).replace('.', ',')} g`;
             document.getElementById('stat-synodic').textContent = (elapsedDays / SYNODIC_MONTH).toFixed(2).replace('.', ',');
             document.getElementById('stat-sidereal').textContent = (elapsedDays / SIDEREAL_MONTH).toFixed(2).replace('.', ',');
 
-            const deg = (pos.phaseAngle * 180) / Math.PI;
+            const deg = Math.round((pos.phaseAngle * 180) / Math.PI) % 360;
             const badge = document.getElementById('phase-name-badge');
 
-            if (deg < 22.5 || deg >= 337.5) badge.textContent = '🌑 Novilunio';
-            else if (deg < 67.5) badge.textContent = '🌒 Luna Crescente';
-            else if (deg < 112.5) badge.textContent = '🌓 Primo Quarto';
-            else if (deg < 157.5) badge.textContent = '🌔 Gibbosa Crescente';
-            else if (deg < 202.5) badge.textContent = '🌕 Plenilunio';
-            else if (deg < 247.5) badge.textContent = '🌖 Gibbosa Calante';
-            else if (deg < 292.5) badge.textContent = '🌗 Ultimo Quarto';
+            if (deg < 18 || deg >= 342) badge.textContent = '🌑 Novilunio';
+            else if (deg < 72) badge.textContent = '🌒 Luna Crescente';
+            else if (deg < 108) badge.textContent = '🌓 Primo Quarto';
+            else if (deg < 162) badge.textContent = '🌔 Gibbosa Crescente';
+            else if (deg < 198) badge.textContent = '🌕 Plenilunio';
+            else if (deg < 252) badge.textContent = '🌖 Gibbosa Calante';
+            else if (deg < 288) badge.textContent = '🌗 Ultimo Quarto';
             else badge.textContent = '🌘 Luna Calante';
         }
 
-        // --- 5. CONTROLLI UTENTE ---
+        // --- 6. CONTROLLI INTERFACCIA UTENTE ---
+        const speedSlider = document.getElementById('speed-slider');
+        const speedBadge = document.getElementById('speed-badge');
+
+        speedSlider.addEventListener('input', (e) => {
+            daysPerSecond = parseFloat(e.target.value);
+            speedBadge.textContent = `${daysPerSecond.toFixed(1).replace('.', ',')} g/sec`;
+        });
+
         const btnPlayPause = document.getElementById('btn-play-pause');
         const playIcon = document.getElementById('play-icon');
         const playText = document.getElementById('play-text');
@@ -711,75 +776,84 @@
             }
         }
 
-        btnPlayPause.addEventListener('click', () => {
-            setPlayingState(!isPlaying);
-            lastTimestamp = null;
-        });
+        btnPlayPause.addEventListener('click', () => setPlayingState(!isPlaying));
 
         document.getElementById('btn-reset').addEventListener('click', () => {
             elapsedDays = 0;
             moonTrail = [];
-            lastTimestamp = null;
-        });
-
-        document.getElementById('speed-slider').addEventListener('input', (e) => {
-            daysPerSecond = parseFloat(e.target.value);
-            document.getElementById('speed-badge').textContent = `${daysPerSecond.toFixed(1).replace('.', ',')} g/sec`;
+            const pos = getPositionsAtDay(0);
+            moonTrail.push({ x: pos.mx, y: pos.my });
+            updateUI(pos);
         });
 
         function advanceByDays(deltaDays) {
             setPlayingState(false);
-            const steps = Math.max(10, Math.ceil(deltaDays * 3));
-            for (let i = 1; i <= steps; i++) {
-                const t = elapsedDays + (i / steps) * deltaDays;
-                const p = getSystemPositions(t);
+            const steps = 60;
+            const dt = deltaDays / steps;
+            for (let i = 0; i < steps; i++) {
+                elapsedDays += dt;
+                const p = getPositionsAtDay(elapsedDays);
                 moonTrail.push({ x: p.mx, y: p.my });
                 if (moonTrail.length > MAX_TRAIL_POINTS) moonTrail.shift();
             }
-            elapsedDays += deltaDays;
+            const finalPos = getPositionsAtDay(elapsedDays);
+            updateUI(finalPos);
         }
 
-        document.getElementById('btn-step-phase').addEventListener('click', () => {
-            advanceByDays(SYNODIC_MONTH / 4);
+        document.getElementById('btn-step-phase').addEventListener('click', () => advanceByDays(SYNODIC_MONTH / 4));
+        document.getElementById('btn-sidereal').addEventListener('click', () => advanceByDays(SIDEREAL_MONTH));
+        document.getElementById('btn-synodic').addEventListener('click', () => advanceByDays(SYNODIC_MONTH));
+
+        // Finestra modale Semplificazioni Attuate
+        const simplificationsModal = document.getElementById('simplifications-modal');
+        function openSimplificationsModal() {
+            simplificationsModal.classList.remove('hidden');
+            simplificationsModal.classList.add('flex');
+        }
+        function closeSimplificationsModal() {
+            simplificationsModal.classList.add('hidden');
+            simplificationsModal.classList.remove('flex');
+        }
+        document.getElementById('btn-simplifications').addEventListener('click', openSimplificationsModal);
+        document.getElementById('btn-close-simplifications').addEventListener('click', closeSimplificationsModal);
+        document.getElementById('btn-ok-simplifications').addEventListener('click', closeSimplificationsModal);
+        simplificationsModal.addEventListener('click', (e) => {
+            if (e.target === simplificationsModal) closeSimplificationsModal();
         });
 
-        document.getElementById('btn-sidereal').addEventListener('click', () => {
-            advanceByDays(SIDEREAL_MONTH);
-        });
+        // --- 7. LOOP ANIMAZIONE ---
+        resizeCanvas();
+        const initialPos = getPositionsAtDay(0);
+        moonTrail.push({ x: initialPos.mx, y: initialPos.my });
+        updateUI(initialPos);
 
-        document.getElementById('btn-synodic').addEventListener('click', () => {
-            advanceByDays(SYNODIC_MONTH);
-        });
+        function animate(now) {
+            requestAnimationFrame(animate);
 
-        // --- 6. LOOP PRINCIPALE ---
-        function loop(timestamp) {
-            requestAnimationFrame(loop);
+            const dtSec = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
 
             if (isPlaying) {
-                if (lastTimestamp !== null) {
-                    const dtSec = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
-                    const subSteps = 4;
-                    const stepDays = (dtSec * daysPerSecond) / subSteps;
-                    for (let s = 0; s < subSteps; s++) {
-                        elapsedDays += stepDays;
-                        const p = getSystemPositions(elapsedDays);
-                        moonTrail.push({ x: p.mx, y: p.my });
-                        if (moonTrail.length > MAX_TRAIL_POINTS) moonTrail.shift();
-                    }
+                const subSteps = 4;
+                const stepDays = (daysPerSecond * dtSec) / subSteps;
+                for (let i = 0; i < subSteps; i++) {
+                    elapsedDays += stepDays;
+                    const p = getPositionsAtDay(elapsedDays);
+                    moonTrail.push({ x: p.mx, y: p.my });
+                    if (moonTrail.length > MAX_TRAIL_POINTS) moonTrail.shift();
                 }
-                lastTimestamp = timestamp;
-            } else {
-                lastTimestamp = null;
             }
 
-            const currentPos = getSystemPositions(elapsedDays);
+            const currentPos = getPositionsAtDay(elapsedDays);
             drawMainScene(currentPos);
-            drawZoomScene(currentPos);
+            drawZoomPanel(currentPos);
             updateUI(currentPos);
         }
 
+        window.addEventListener('resize', resizeCanvas);
         window.onload = function () {
-            requestAnimationFrame(loop);
+            lastFrameTime = performance.now();
+            requestAnimationFrame(animate);
         };
     </script>
 </body>
