@@ -100,6 +100,11 @@
                     <div class="font-bold text-amber-300 mb-1">3. Vista principale dall'alto e inclinazione enfatizzata in prospettiva</div>
                     <p>Nella vista principale dall'alto Terra e Luna appaiono proiettate sullo stesso piano 2D. Nel riquadro <strong>"Inclinazione Orbite (5,14°)"</strong> a destra è invece mostrato il moto reale in prospettiva 3D: l'orbita lunare è inclinata di <strong>5,14°</strong> rispetto al piano dell'orbita terrestre (angolo leggermente enfatizzato nel disegno per chiarezza), motivo per cui la Luna passa quasi sempre sopra o sotto il piano terrestre ed evita eclissi ogni mese.</p>
                 </div>
+
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-emerald-300 mb-1">4. Precessione dell'asse maggiore lunare accelerata</div>
+                    <p>Nella realtà l'asse maggiore dell'orbita lunare (linea <strong>Perigeo–Apogeo</strong>) ruota in senso antiorario compiendo un giro completo in <strong>8,85 anni</strong> (~40,7° all'anno). Nella simulazione questa rotazione è leggermente accelerata (un giro ogni ~2,5 anni) per renderla chiaramente visibile anche osservando pochi mesi di moto.</p>
+                </div>
             </div>
 
             <div class="pt-1 flex justify-end">
@@ -233,7 +238,7 @@
         const YEAR_DAYS = 365.256;
         const SIDEREAL_MONTH = 27.3217; // Periodo orbitale rispetto alle stelle fisse
         const SYNODIC_MONTH = 29.5306;  // Periodo tra due fasi uguali (lunazione)
-        const APSIDAL_PRECESSION_YEARS = 8.85; // Rotazione asse maggiore lunare in senso antiorario (~40,7°/anno)
+        const APSIDAL_PRECESSION_YEARS = 2.5; // Accelerata didatticamente (reale: 8,85 anni) per rendere ben visibile la rotazione Perigeo-Apogeo
         const NODAL_REGRESSION_YEARS = 18.61;  // Retrocessione della linea dei nodi in senso orario (~19,3°/anno)
 
         // Velocità angolari (radianti al giorno, senso antiorario visto dal Polo Nord)
@@ -921,7 +926,7 @@
             // Destra: Disco Lunare come appare nel cielo terrestre (Emisfero Boreale)
             const rightCx = w * 0.78;
             const rightCy = h * 0.57;
-            const diskR = 24;
+            const diskR = 25;
 
             zCtx.font = '600 9.5px Inter, sans-serif';
             zCtx.fillStyle = '#cbd5e1';
@@ -937,27 +942,51 @@
             zCtx.lineWidth = 1;
             zCtx.stroke();
 
-            // Disegno esatto della fase illuminata nel cielo dell'Emisfero Boreale
+            // Disegno esatto e continuo della fase illuminata nel cielo dell'Emisfero Boreale
             const p = pos.phaseAngle;
+            const k = Math.cos(p); // +1 a Novilunio, 0 al Primo/Ultimo Quarto, -1 a Plenilunio
+            const steps = 48;
+
             zCtx.save();
             zCtx.beginPath();
             zCtx.arc(rightCx, rightCy, diskR, 0, Math.PI * 2);
             zCtx.clip();
 
             zCtx.fillStyle = '#f8fafc';
+            zCtx.beginPath();
             if (p <= Math.PI) {
-                zCtx.beginPath();
-                zCtx.arc(rightCx, rightCy, diskR, -Math.PI / 2, Math.PI / 2, false);
-                const rx = diskR * Math.cos(p);
-                zCtx.ellipse(rightCx, rightCy, Math.abs(rx), diskR, 0, Math.PI / 2, -Math.PI / 2, rx < 0);
-                zCtx.fill();
+                // Fase Crescente: bordo destro illuminato + terminatore parametrico
+                for (let i = 0; i <= steps; i++) {
+                    const th = (i / steps) * Math.PI;
+                    const x = rightCx + diskR * Math.sin(th);
+                    const y = rightCy - diskR * Math.cos(th);
+                    if (i === 0) zCtx.moveTo(x, y);
+                    else zCtx.lineTo(x, y);
+                }
+                for (let i = steps; i >= 0; i--) {
+                    const th = (i / steps) * Math.PI;
+                    const x = rightCx + diskR * k * Math.sin(th);
+                    const y = rightCy - diskR * Math.cos(th);
+                    zCtx.lineTo(x, y);
+                }
             } else {
-                zCtx.beginPath();
-                zCtx.arc(rightCx, rightCy, diskR, Math.PI / 2, -Math.PI / 2, false);
-                const rx = diskR * Math.cos(p);
-                zCtx.ellipse(rightCx, rightCy, Math.abs(rx), diskR, 0, -Math.PI / 2, Math.PI / 2, rx > 0);
-                zCtx.fill();
+                // Fase Calante: bordo sinistro illuminato + terminatore parametrico
+                for (let i = 0; i <= steps; i++) {
+                    const th = (i / steps) * Math.PI;
+                    const x = rightCx - diskR * Math.sin(th);
+                    const y = rightCy - diskR * Math.cos(th);
+                    if (i === 0) zCtx.moveTo(x, y);
+                    else zCtx.lineTo(x, y);
+                }
+                for (let i = steps; i >= 0; i--) {
+                    const th = (i / steps) * Math.PI;
+                    const x = rightCx - diskR * k * Math.sin(th);
+                    const y = rightCy - diskR * Math.cos(th);
+                    zCtx.lineTo(x, y);
+                }
             }
+            zCtx.closePath();
+            zCtx.fill();
             zCtx.restore();
         }
 
