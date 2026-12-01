@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margini Trascorrenti e Terremoti 3D - Simulazione Interattiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #050a18;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Principale a Schermo Intero (Blocco Litosferico 3D e Onde Sismiche) -->
+    <canvas id="faultCanvas" class="w-screen h-screen"></canvas>
+
+    <!-- BARRA SUPERIORE COMPATTA -->
+    <header class="fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3.5 py-2 shadow-2xl">
+        <!-- Titolo -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg">
+                🌋
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold text-sky-400 leading-none">Margini Trascorrenti e Rimbalzo Elastico</h1>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Blocco litosferico 3D • Piano di faglia in profondità, sciame sismico e onde P/S</p>
+            </div>
+        </div>
+
+        <!-- Selettore Tipo di Roccia / Attrito -->
+        <div class="flex flex-wrap items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-400 px-2">Resistenza roccia:</span>
+            <button id="btn-rock-low" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition" title="Roccia fratturata con basso attrito: si rompe frequentemente con terremoti moderati">
+                🪨 Basso attrito
+            </button>
+            <button id="btn-rock-med" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition" title="Roccia continentale media">
+                ⛰️ Attrito medio
+            </button>
+            <button id="btn-rock-high" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition" title="Roccia compatta e molto resistente: accumula moltissima energia prima della rottura">
+                🧱 Alto attrito
+            </button>
+        </div>
+
+        <!-- Controlli Modale Semplificazioni e Reset -->
+        <div class="flex items-center gap-2">
+            <button id="btn-simplifications" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 shadow-md" title="Leggi le semplificazioni didattiche adottate nel modello">
+                <span>ℹ️</span> <span>Semplificazioni attuate</span>
+            </button>
+            <button id="btn-reset" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                ↺ Azzera blocchi
+            </button>
+        </div>
+    </header>
+
+    <!-- FINESTRA MODALE: SEMPLIFICAZIONI DIDATTICHE ATTUATE -->
+    <div id="simplifications-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl text-slate-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                    <span>ℹ️</span> Semplificazioni didattiche attuate nel modello
+                </h2>
+                <button id="btn-close-simplifications" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-[13px] text-slate-300 leading-relaxed max-h-[68vh] overflow-y-auto pr-1">
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-amber-300 mb-1">1. Deformazione elastica fortemente amplificata</div>
+                    <p>Nella realtà le rocce della litosfera subiscono deformazioni elastiche molto piccole rispetto all'estensione della placca (pochi metri su decine o centinaia di chilometri) prima di raggiungere il carico di rottura. Nel modello la curvatura della strada e del reticolo è stata <strong>accentuata visivamente</strong> per rendere chiaro il comportamento elastico prima dello scatto.</p>
+                </div>
+
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-sky-300 mb-1">2. Ipocentro, epicentro e sciame sismico</div>
+                    <p>La rottura principale ha origine all'<strong>ipocentro</strong> in profondità lungo il piano di faglia e si propaga verso la superficie (<strong>epicentro</strong>). Nella realtà il fenomeno è spesso accompagnato da uno <strong>sciame sismico</strong>: piccole rotture locali prima della scossa principale (<em>scosse premonitrici</em>) e assestamenti successivi lungo la faglia (<em>scosse di assestamento</em> o repliche).</p>
+                </div>
+
+                <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <div class="font-bold text-emerald-300 mb-1">3. Scala temporale compressa e velocità regolabile</div>
+                    <p>Lungo un margine trascorrente reale (come la faglia di Sant'Andrea), l'accumulo di energia elastica richiede <strong>decenni o secoli</strong> a causa del moto lento delle placche, mentre la propagazione delle onde sismiche è stata rallentata nel modello per permettere di distinguere visivamente l'arrivo delle onde P e delle onde S.</p>
+                </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+                <button id="btn-ok-simplifications" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                    Ho capito
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLONNA SINISTRA UNIFICATA: Controlli Energia + Sismografo + Crediti -->
+    <div id="left-sidebar" class="fixed top-[68px] bottom-2.5 left-2.5 z-20 flex flex-col justify-between gap-2 w-[355px] max-w-[calc(100vw-1.25rem)] overflow-y-auto pr-0.5">
+        
+        <div class="flex flex-col gap-2">
+            <!-- PANNELLO 1: Carica Energia Elastica, Velocità e Opzioni -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
+                
+                <!-- Barra di Caricamento Energia Elastica -->
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-bold text-slate-200 flex items-center gap-1.5">
+                            ⚡ Energia Elastica Accumulata
+                        </span>
+                        <span id="energy-percent" class="tabular-nums font-extrabold px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">
+                            0%
+                        </span>
+                    </div>
+                    
+                    <!-- Contenitore Barra -->
+                    <div class="w-full h-3.5 bg-slate-950 rounded-full border border-slate-700/90 overflow-hidden p-0.5 relative">
+                        <div id="energy-bar" class="h-full rounded-full transition-all duration-75 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                        <span>Riposo</span>
+                        <span>Premonitrici (&gt;78%)</span>
+                        <span class="text-rose-400 font-semibold">Rottura</span>
+                    </div>
+                </div>
+
+                <!-- Controllo Velocità di Ricarica -->
+                <div class="bg-slate-950/60 px-2.5 py-2 rounded-xl border border-slate-800">
+                    <div class="flex justify-between items-center text-[11px] mb-1">
+                        <span class="font-semibold text-slate-200">Velocità di ricarica:</span>
+                        <span id="charge-speed-badge" class="tabular-nums font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            10 u/sec
+                        </span>
+                    </div>
+                    <input type="range" id="charge-speed-slider" min="3" max="35" step="1" value="10" class="w-full cursor-pointer h-1.5">
+                    <div class="flex justify-between text-[9.5px] text-slate-400 mt-0.5">
+                        <span>Molto lenta</span>
+                        <span>Moderata</span>
+                        <span>Rapida</span>
+                    </div>
+                </div>
+
+                <!-- Pulsante Principale di Caricamento -->
+                <div class="flex gap-1.5">
+                    <button id="btn-charge" class="flex-1 py-2 px-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.99] text-white shadow-lg shadow-orange-950/50 border border-amber-400/40 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>⚡</span> <span>Tieni premuto per caricare</span>
+                    </button>
+                    <button id="btn-auto-charge" class="px-2.5 py-2 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition" title="Carica automaticamente in modo continuo">
+                        ▶ Auto
+                    </button>
+                </div>
+
+                <!-- Contatori Sintetici -->
+                <div class="grid grid-cols-3 gap-1 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800 text-center">
+                    <div>
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Stato Roccia</div>
+                        <div id="stat-state" class="text-[11px] font-extrabold text-emerald-300 mt-0.5">Stabile</div>
+                    </div>
+                    <div class="border-x border-slate-800">
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Rigetto Totale</div>
+                        <div id="stat-slip" class="text-[11px] font-extrabold text-sky-300 tabular-nums mt-0.5">0,0 m</div>
+                    </div>
+                    <div>
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Scosse Princ.</div>
+                        <div id="stat-quakes" class="text-[11px] font-extrabold text-amber-300 tabular-nums mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Opzioni Visive -->
+                <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-1.5 border-t border-slate-800 text-[11px] text-slate-200">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-forces" checked class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer">
+                        <span>Vettori forze</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-road" checked class="w-3.5 h-3.5 rounded accent-sky-400 cursor-pointer">
+                        <span>Strada riferimento</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-grid" checked class="w-3.5 h-3.5 rounded accent-emerald-400 cursor-pointer">
+                        <span>Reticolo crosta</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-waves" checked class="w-3.5 h-3.5 rounded accent-rose-400 cursor-pointer">
+                        <span>Onde sismiche</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
+                        <input type="checkbox" id="chk-swarm" checked class="w-3.5 h-3.5 rounded accent-fuchsia-400 cursor-pointer">
+                        <span>Sciame sismico (scosse premonitrici e repliche)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- PANNELLO 2: Sismografo in Tempo Reale -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl text-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1">
+                        📈 Sismografo (Stazione)
+                    </span>
+                    <span id="quake-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                        Quietitudine sismica
+                    </span>
+                </div>
+
+                <!-- Legenda Colori Esplicita abbinata al tracciato -->
+                <div class="flex items-center justify-between text-[9.5px] bg-slate-950/80 px-2 py-1 rounded-lg border border-slate-800 mb-1.5">
+                    <span class="flex items-center gap-1 text-emerald-400 font-semibold">
+                        <span class="inline-block w-2 h-0.5 bg-emerald-400"></span> Quiete
+                    </span>
+                    <span class="flex items-center gap-1 text-sky-400 font-semibold">
+                        <span class="inline-block w-2 h-1 bg-sky-400 rounded-sm"></span> Onde P
+                    </span>
+                    <span class="flex items-center gap-1 text-orange-400 font-semibold">
+                        <span class="inline-block w-2 h-1 bg-orange-400 rounded-sm"></span> Onde S
+                    </span>
+                    <span class="flex items-center gap-1 text-fuchsia-400 font-semibold">
+                        <span class="inline-block w-2 h-1 bg-fuchsia-400 rounded-sm"></span> Sciame
+                    </span>
+                </div>
+
+                <!-- Mini Canvas Sismogramma -->
+                <div class="relative w-full h-[88px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden mb-1.5">
+                    <canvas id="seismoCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Spiegazione Didattica -->
+                <div class="text-[10.5px] text-slate-300 leading-snug">
+                    <strong class="text-amber-300">Rimbalzo elastico e sciame:</strong> prima e dopo la scossa principale (<span class="text-sky-400 font-semibold">P</span> + <span class="text-orange-400 font-semibold">S</span>), la faglia genera <span class="text-fuchsia-400 font-semibold">micro-scosse</span> di rottura e assestamento.
+                </div>
+            </div>
+        </div>
+
+        <!-- Crediti Didattici -->
+        <div class="pointer-events-none bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-3 py-1 rounded-full text-[10.5px] text-slate-300 shadow-lg w-fit shrink-0">
+            Progetto didattico di <strong class="text-slate-100">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
+        </div>
+    </div>
+
+    <script>
+        // --- 1. CONFIGURAZIONE CANVAS PRINCIPALE E SISMOGRAFO ---
+        const canvas = document.getElementById('faultCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const seismoCanvas = document.getElementById('seismoCanvas');
+        const sCtx = seismoCanvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        // Parametri fisici e didattici della simulazione
+        const ROCK_PRESETS = {
+            low:  { name: 'Basso attrito',  maxEnergy: 60,  maxStrainPx: 28, slipMeters: 2.5, magnitude: 'M 4,8' },
+            med:  { name: 'Attrito medio',  maxEnergy: 100, maxStrainPx: 46, slipMeters: 5.5, magnitude: 'M 6,2' },
+            high: { name: 'Alto attrito',   maxEnergy: 150, maxStrainPx: 68, slipMeters: 9.0, magnitude: 'M 7,5' }
+        };
+
+        let currentRock = ROCK_PRESETS.med;
+        let elasticEnergy = 0;         // Da 0 a currentRock.maxEnergy
+        let chargeSpeed = 10;          // Unità di energia al secondo (regolabile dall'utente)
+        let permanentOffset = 0;       // Rigetto permanente accumulato dai blocchi (in px visivi)
+        let totalSlipMeters = 0;       // Rigetto cumulativo in metri
+        let quakeCount = 0;
+
+        // Stato di caricamento
+        let isChargingManual = false;
+        let isAutoCharging = false;
+
+        // Effetto vibrazione (shake) al momento della rottura
+        let shakeIntensity = 0;
+        let flashAlpha = 0;
+
+        // Onde sismiche e punti luminosi dello sciame lungo il piano di faglia 3D
+        let seismicWaves = [];
+        let swarmEvents = [];          // Micro-ipocentri luminosi (premonitrici e repliche)
+        let scheduledAftershocks = []; // Repliche programmate dopo la scossa principale
+        let foreshockCooldown = 0;
+
+        // Traccia del sismografo con tipologia d'onda ('quiet', 'P', 'S', 'swarm')
+        const SEISMO_POINTS = 260;
+        let seismoHistory = Array.from({ length: SEISMO_POINTS }, () => ({ val: 0, wave: 'quiet' }));
+        let activeQuakeWaveTimer = -1;
+        let activeSwarmPulse = 0;      // Impulso residuo di micro-scossa sul sismografo
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        // --- 2. PROIEZIONE ASSONOMETRICA 3D DEL BLOCCO LITOSFERICO ---
+        function getIsoConfig() {
+            const leftMargin = width > 760 ? 380 : 20;
+            const availW = Math.max(280, width - leftMargin - 30);
+            const availH = Math.max(260, height - 110);
+
+            const cx = leftMargin + availW * 0.50;
+            const cy = 72 + availH * 0.44;
+
+            const scale = Math.max(0.58, Math.min(1.08, Math.min(availW / 690, availH / 520)));
+
+            return {
+                cx,
+                cy,
+                scale,
+                L: 430 * scale,
+                W: 250 * scale,
+                D: 115 * scale,
+                ux: 0.90,
+                uy: -0.26,
+                vx: 0.44,
+                vy: 0.48
+            };
+        }
+
+        function project3D(u, v, z, cfg) {
+            return {
+                x: cfg.cx + u * cfg.ux + v * cfg.vx,
+                y: cfg.cy + u * cfg.uy + v * cfg.vy + z
+            };
+        }
+
+        // --- 3. GENERAZIONE MICRO-SCOSSE (SCIAME PREMONITORE E REPLICHE) ---
+        function spawnMicroQuake(kind, strength) {
+            const cfg = getIsoConfig();
+            const uPos = (Math.random() - 0.5) * (cfg.L * 0.78);
+            const zPos = cfg.D * (0.18 + Math.random() * 0.72);
+
+            swarmEvents.push({
+                u: uPos,
+                v: 0,
+                z: zPos,
+                life: 1.0,
+                kind,
+                strength
+            });
+
+            seismicWaves.push({
+                u: uPos,
+                v: 0,
+                z: zPos,
+                radius: 2,
+                speed: 85,
+                maxRadius: (85 + strength * 70) * cfg.scale,
+                type: 'swarm',
+                color: '232, 121, 249',
+                lineWidth: 2.0
+            });
+
+            activeSwarmPulse = Math.max(activeSwarmPulse, 0.40 + strength * 0.55);
+            shakeIntensity = Math.max(shakeIntensity, 1.8 * strength);
+        }
+
+        // --- 4. LOGICA DI ACCUMULO ENERGIA E ROTTURA PRINCIPALE ---
+        function triggerRupture() {
+            quakeCount++;
+            totalSlipMeters += currentRock.slipMeters;
+
+            permanentOffset += currentRock.maxStrainPx * 1.35;
+            if (permanentOffset > 130) {
+                permanentOffset = permanentOffset % 130;
+            }
+
+            elasticEnergy = 0;
+            shakeIntensity = 9.5 * (currentRock.maxEnergy / 100);
+            flashAlpha = 0.35;
+            activeQuakeWaveTimer = 0;
+
+            const cfg = getIsoConfig();
+            const hypoU = (Math.random() - 0.5) * (cfg.L * 0.25);
+            const hypoZ = cfg.D * 0.62;
+
+            // Onda P (primaria, veloce, ciano) e Onda S (secondaria, più lenta, arancione)
+            seismicWaves.push({
+                u: hypoU,
+                v: 0,
+                z: hypoZ,
+                radius: 4,
+                speed: 120,
+                maxRadius: 320 * cfg.scale,
+                type: 'P',
+                color: '56, 189, 248',
+                lineWidth: 2.5
+            });
+
+            seismicWaves.push({
+                u: hypoU,
+                v: 0,
+                z: hypoZ,
+                radius: 2,
+                speed: 68,
+                maxRadius: 320 * cfg.scale,
+                type: 'S',
+                color: '251, 146, 60',
+                lineWidth: 3.6
+            });
+
+            // Pianifica le scosse di assestamento (aftershocks)
+            scheduledAftershocks = [];
+            if (document.getElementById('chk-swarm').checked) {
+                const count = currentRock === ROCK_PRESETS.high ? 5 : (currentRock === ROCK_PRESETS.med ? 4 : 3);
+                let delay = 2.6;
+                for (let k = 0; k < count; k++) {
+                    delay += 0.85 + Math.random() * 0.75;
+                    const decayStrength = Math.max(0.30, 0.95 - k * 0.16);
+                    scheduledAftershocks.push({
+                        timer: delay,
+                        strength: decayStrength
+                    });
+                }
+            }
+
+            const quakeBadge = document.getElementById('quake-badge');
+            quakeBadge.textContent = `🚨 Scossa Princ.! (${currentRock.magnitude})`;
+            quakeBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/50 animate-pulse';
+        }
+
+        // --- 5. DISEGNO DELLA LITOSFERA 3D, FAGLIA IN PROFONDITÀ E SCIAME ---
+        function drawMainScene(dt) {
+            const cfg = getIsoConfig();
+
+            const bgGrad = ctx.createRadialGradient(cfg.cx, cfg.cy, 30, cfg.cx, cfg.cy, Math.max(width, height) * 0.85);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(0.65, '#070d1f');
+            bgGrad.addColorStop(1, '#03060f');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            if (shakeIntensity > 0.1) {
+                const sx = (Math.random() - 0.5) * shakeIntensity;
+                const sy = (Math.random() - 0.5) * shakeIntensity;
+                ctx.translate(sx, sy);
+                shakeIntensity *= Math.pow(0.06, dt);
+            } else {
+                shakeIntensity = 0;
+            }
+
+            const halfL = cfg.L / 2;
+            const halfW = cfg.W / 2;
+            const D = cfg.D;
+
+            const strainRatio = elasticEnergy / currentRock.maxEnergy;
+            const currentStrainPx = strainRatio * currentRock.maxStrainPx * cfg.scale;
+            const permShift = permanentOffset * cfg.scale;
+
+            function getElasticShiftU(v) {
+                const normV = Math.min(1, Math.abs(v) / (halfW * 0.88));
+                const curve = Math.sin(normV * (Math.PI / 2));
+                return (v < 0 ? -1 : 1) * currentStrainPx * curve;
+            }
+
+            const slices = 24;
+            const sliceV = halfW / slices;
+
+            // A. BLOCCO POSTERIORE (v da -halfW a 0)
+            for (let i = 0; i < slices; i++) {
+                const v1 = -halfW + i * sliceV;
+                const v2 = v1 + sliceV;
+                const uShift1 = -permShift + getElasticShiftU(v1);
+                const uShift2 = -permShift + getElasticShiftU(v2);
+
+                const p1 = project3D(-halfL + uShift1, v1, 0, cfg);
+                const p2 = project3D(halfL + uShift1, v1, 0, cfg);
+                const p3 = project3D(halfL + uShift2, v2, 0, cfg);
+                const p4 = project3D(-halfL + uShift2, v2, 0, cfg);
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.lineTo(p4.x, p4.y);
+                ctx.closePath();
+
+                const shade = 44 + Math.round((i / slices) * 14);
+                ctx.fillStyle = `rgb(${shade}, ${shade + 16}, ${shade + 36})`;
+                ctx.fill();
+            }
+
+            // Fianco destro blocco posteriore
+            {
+                const uR_back = halfL - permShift + getElasticShiftU(-halfW);
+                const uR_fault = halfL - permShift;
+                const t1 = project3D(uR_back, -halfW, 0, cfg);
+                const t2 = project3D(uR_fault, 0, 0, cfg);
+                const b2 = project3D(uR_fault, 0, D, cfg);
+                const b1 = project3D(uR_back, -halfW, D, cfg);
+
+                ctx.beginPath();
+                ctx.moveTo(t1.x, t1.y);
+                ctx.lineTo(t2.x, t2.y);
+                ctx.lineTo(b2.x, b2.y);
+                ctx.lineTo(b1.x, b1.y);
+                ctx.closePath();
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                const m1 = project3D(uR_back, -halfW, D * 0.45, cfg);
+                const m2 = project3D(uR_fault, 0, D * 0.45, cfg);
+                ctx.beginPath();
+                ctx.moveTo(m1.x, m1.y);
+                ctx.lineTo(m2.x, m2.y);
+                ctx.lineTo(b2.x, b2.y);
+                ctx.lineTo(b1.x, b1.y);
+                ctx.closePath();
+                ctx.fillStyle = '#172033';
+                ctx.fill();
+            }
+
+            // B. PIANO DI FAGLIA IN PROFONDITÀ (v = 0, z da 0 a D)
+            {
+                const uMin = -halfL - Math.max(permShift, 30);
+                const uMax = halfL + Math.max(permShift, 30);
+                const fTopL = project3D(uMin, 0, 0, cfg);
+                const fTopR = project3D(uMax, 0, 0, cfg);
+                const fBotR = project3D(uMax, 0, D, cfg);
+                const fBotL = project3D(uMin, 0, D, cfg);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(fTopL.x, fTopL.y);
+                ctx.lineTo(fTopR.x, fTopR.y);
+                ctx.lineTo(fBotR.x, fBotR.y);
+                ctx.lineTo(fBotL.x, fBotL.y);
+                ctx.closePath();
+
+                const faultAlpha = 0.16 + strainRatio * 0.32;
+                ctx.fillStyle = strainRatio > 0.65
+                    ? `rgba(244, 63, 94, ${faultAlpha})`
+                    : `rgba(245, 158, 11, ${faultAlpha})`;
+                ctx.fill();
+
+                ctx.strokeStyle = strainRatio > 0.65 ? 'rgba(253, 164, 175, 0.7)' : 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([5, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+            }
+
+            // C. BLOCCO ANTERIORE (v da 0 a +halfW)
+            for (let i = 0; i < slices; i++) {
+                const v1 = i * sliceV;
+                const v2 = v1 + sliceV;
+                const uShift1 = permShift + getElasticShiftU(v1);
+                const uShift2 = permShift + getElasticShiftU(v2);
+
+                const p1 = project3D(-halfL + uShift1, v1, 0, cfg);
+                const p2 = project3D(halfL + uShift1, v1, 0, cfg);
+                const p3 = project3D(halfL + uShift2, v2, 0, cfg);
+                const p4 = project3D(-halfL + uShift2, v2, 0, cfg);
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.lineTo(p4.x, p4.y);
+                ctx.closePath();
+
+                const shade = 58 - Math.round((i / slices) * 14);
+                ctx.fillStyle = `rgb(${shade + 6}, ${shade + 16}, ${shade + 32})`;
+                ctx.fill();
+            }
+
+            // Parete verticale frontale (v = +halfW)
+            {
+                const uFrontShift = permShift + getElasticShiftU(halfW);
+                const ftL = project3D(-halfL + uFrontShift, halfW, 0, cfg);
+                const ftR = project3D(halfL + uFrontShift, halfW, 0, cfg);
+                const fbR = project3D(halfL + uFrontShift, halfW, D, cfg);
+                const fbL = project3D(-halfL + uFrontShift, halfW, D, cfg);
+
+                const fmL = project3D(-halfL + uFrontShift, halfW, D * 0.45, cfg);
+                const fmR = project3D(halfL + uFrontShift, halfW, D * 0.45, cfg);
+
+                ctx.beginPath();
+                ctx.moveTo(ftL.x, ftL.y);
+                ctx.lineTo(ftR.x, ftR.y);
+                ctx.lineTo(fmR.x, fmR.y);
+                ctx.lineTo(fmL.x, fmL.y);
+                ctx.closePath();
+                ctx.fillStyle = '#334155';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(fmL.x, fmL.y);
+                ctx.lineTo(fmR.x, fmR.y);
+                ctx.lineTo(fbR.x, fbR.y);
+                ctx.lineTo(fbL.x, fbL.y);
+                ctx.closePath();
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(ftL.x, ftL.y);
+                ctx.lineTo(ftR.x, ftR.y);
+                ctx.lineTo(fbR.x, fbR.y);
+                ctx.lineTo(fbL.x, fbL.y);
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.font = '600 9.5px Inter, sans-serif';
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.7)';
+                ctx.textAlign = 'left';
+                ctx.fillText('Crosta', ftL.x + 10, ftL.y + D * 0.27);
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+                ctx.fillText('Mantello litosferico', fmL.x + 10, fmL.y + D * 0.34);
+                ctx.restore();
+            }
+
+            // Parete verticale destra blocco anteriore
+            {
+                const uR_fault = halfL + permShift;
+                const uR_front = halfL + permShift + getElasticShiftU(halfW);
+                const t1 = project3D(uR_fault, 0, 0, cfg);
+                const t2 = project3D(uR_front, halfW, 0, cfg);
+                const m2 = project3D(uR_front, halfW, D * 0.45, cfg);
+                const m1 = project3D(uR_fault, 0, D * 0.45, cfg);
+                const b2 = project3D(uR_front, halfW, D, cfg);
+                const b1 = project3D(uR_fault, 0, D, cfg);
+
+                ctx.beginPath();
+                ctx.moveTo(t1.x, t1.y);
+                ctx.lineTo(t2.x, t2.y);
+                ctx.lineTo(m2.x, m2.y);
+                ctx.lineTo(m1.x, m1.y);
+                ctx.closePath();
+                ctx.fillStyle = '#273549';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(m1.x, m1.y);
+                ctx.lineTo(m2.x, m2.y);
+                ctx.lineTo(b2.x, b2.y);
+                ctx.lineTo(b1.x, b1.y);
+                ctx.closePath();
+                ctx.fillStyle = '#162032';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(t1.x, t1.y);
+                ctx.lineTo(t2.x, t2.y);
+                ctx.lineTo(b2.x, b2.y);
+                ctx.lineTo(b1.x, b1.y);
+                ctx.closePath();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            }
+
+            // Reticolo Geologico
+            if (document.getElementById('chk-grid').checked) {
+                ctx.save();
+                ctx.strokeStyle = strainRatio > 0.72
+                    ? `rgba(251, 113, 133, ${0.28 + strainRatio * 0.35})`
+                    : 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.1;
+
+                const cols = 8;
+                const colStep = (cfg.L - 36 * cfg.scale) / cols;
+
+                for (let c = 0; c <= cols; c++) {
+                    const baseU = -halfL + 18 * cfg.scale + c * colStep;
+
+                    ctx.beginPath();
+                    for (let s = 0; s <= slices; s++) {
+                        const v = -halfW + s * sliceV;
+                        const pt = project3D(baseU - permShift + getElasticShiftU(v), v, 0, cfg);
+                        if (s === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    for (let s = 0; s <= slices; s++) {
+                        const v = s * sliceV;
+                        const pt = project3D(baseU + permShift + getElasticShiftU(v), v, 0, cfg);
+                        if (s === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    const frontU = baseU + permShift + getElasticShiftU(halfW);
+                    const ptBot = project3D(frontU, halfW, D, cfg);
+                    ctx.lineTo(ptBot.x, ptBot.y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Strada di Riferimento
+            if (document.getElementById('chk-road').checked) {
+                ctx.save();
+                function drawRoadHalf3D(isBack) {
+                    const baseShift = isBack ? -permShift : permShift;
+
+                    ctx.beginPath();
+                    for (let s = 0; s <= slices; s++) {
+                        const v = isBack ? (-halfW + s * sliceV) : (s * sliceV);
+                        const pt = project3D(baseShift + getElasticShiftU(v), v, 0, cfg);
+                        if (s === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 11 * cfg.scale;
+                    ctx.lineCap = 'butt';
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 8.5 * cfg.scale;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 1.6 * cfg.scale;
+                    ctx.setLineDash([5, 5]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                drawRoadHalf3D(true);
+                drawRoadHalf3D(false);
+                ctx.restore();
+            }
+
+            // Traccia Superficiale della Faglia
+            {
+                const fStart = project3D(-halfL - permShift - 18, 0, 0, cfg);
+                const fEnd = project3D(halfL + permShift + 18, 0, 0, cfg);
+
+                if (strainRatio > 0.05) {
+                    ctx.beginPath();
+                    ctx.moveTo(fStart.x, fStart.y);
+                    ctx.lineTo(fEnd.x, fEnd.y);
+                    ctx.strokeStyle = `rgba(244, 63, 94, ${strainRatio * 0.7})`;
+                    ctx.lineWidth = 4 + strainRatio * 6;
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(fStart.x, fStart.y);
+                ctx.lineTo(fEnd.x, fEnd.y);
+                ctx.strokeStyle = strainRatio > 0.7 ? '#fda4af' : '#fbbf24';
+                ctx.lineWidth = 2.4;
+                ctx.setLineDash([8, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const labelPt = project3D(-halfL - permShift - 10, 0, D * 0.55, cfg);
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'right';
+                ctx.fillText('Piano di faglia', labelPt.x - 8, labelPt.y);
+                ctx.font = '500 9.5px Inter, sans-serif';
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText('(in profondità)', labelPt.x - 8, labelPt.y + 12);
+            }
+
+            // Vettori della Coppia di Forze Tettoniche
+            if (document.getElementById('chk-forces').checked) {
+                const backShift = -permShift + getElasticShiftU(-halfW);
+                const pA1 = project3D(halfL * 0.55 + backShift, -halfW - 22 * cfg.scale, 0, cfg);
+                const pA2 = project3D(-halfL * 0.55 + backShift, -halfW - 22 * cfg.scale, 0, cfg);
+                drawForceArrow3D(pA1.x, pA1.y, pA2.x, pA2.y, '#38bdf8', 'Forza Placca A', true);
+
+                const frontShift = permShift + getElasticShiftU(halfW);
+                const pB1 = project3D(-halfL * 0.55 + frontShift, halfW + 24 * cfg.scale, D * 0.5, cfg);
+                const pB2 = project3D(halfL * 0.55 + frontShift, halfW + 24 * cfg.scale, D * 0.5, cfg);
+                drawForceArrow3D(pB1.x, pB1.y, pB2.x, pB2.y, '#fb923c', 'Forza Placca B', false);
+            }
+
+            // D. PUNTI LUMINOSI DELLO SCIAME SISMICO SUL PIANO DI FAGLIA 3D
+            if (document.getElementById('chk-swarm').checked) {
+                for (let i = swarmEvents.length - 1; i >= 0; i--) {
+                    const ev = swarmEvents[i];
+                    ev.life -= dt * 0.42;
+                    if (ev.life <= 0) {
+                        swarmEvents.splice(i, 1);
+                        continue;
+                    }
+
+                    const pt = project3D(ev.u, ev.v, ev.z, cfg);
+                    ctx.save();
+                    const glowR = (8 + (1 - ev.life) * 14) * ev.strength;
+                    const grad = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, glowR);
+                    grad.addColorStop(0, `rgba(240, 171, 252, ${ev.life})`);
+                    grad.addColorStop(1, 'rgba(232, 121, 249, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fae8ff';
+                    ctx.fill();
+
+                    if (i === swarmEvents.length - 1 && ev.life > 0.30) {
+                        ctx.font = '600 9.5px Inter, sans-serif';
+                        ctx.fillStyle = `rgba(245, 208, 254, ${ev.life})`;
+                        ctx.textAlign = 'left';
+                        const tag = ev.kind === 'foreshock' ? 'Micro-scossa premonitrice' : 'Replica (assestamento)';
+                        ctx.fillText(tag, pt.x + 7, pt.y + 3);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // E. PROPAGAZIONE ONDE SISMICHE (ONDE P, ONDE S E MICRO-ONDE SCIAME)
+            if (document.getElementById('chk-waves').checked) {
+                for (let i = seismicWaves.length - 1; i >= 0; i--) {
+                    const w = seismicWaves[i];
+                    w.radius += w.speed * dt;
+
+                    const life = 1 - (w.radius / w.maxRadius);
+                    if (life <= 0) {
+                        seismicWaves.splice(i, 1);
+                        continue;
+                    }
+
+                    const hypo2D = project3D(w.u, w.v, w.z, cfg);
+                    const epi2D = project3D(w.u, w.v, 0, cfg);
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(hypo2D.x, hypo2D.y, w.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(${w.color}, ${life * (w.type === 'swarm' ? 0.65 : 0.85)})`;
+                    ctx.lineWidth = w.lineWidth;
+                    if (w.type === 'S') {
+                        ctx.setLineDash([7, 4]);
+                    } else if (w.type === 'swarm') {
+                        ctx.setLineDash([3, 3]);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    if (w.type !== 'swarm' && life > 0.22) {
+                        ctx.beginPath();
+                        ctx.moveTo(hypo2D.x, hypo2D.y);
+                        ctx.lineTo(epi2D.x, epi2D.y);
+                        ctx.strokeStyle = `rgba(253, 224, 71, ${life * 0.75})`;
+                        ctx.setLineDash([2, 2]);
+                        ctx.lineWidth = 1.3;
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.beginPath();
+                        ctx.arc(hypo2D.x, hypo2D.y, 4.5, 0, Math.PI * 2);
+                        ctx.fillStyle = '#f43f5e';
+                        ctx.fill();
+                        ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillStyle = '#fda4af';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('Ipocentro', hypo2D.x + 8, hypo2D.y + 4);
+
+                        ctx.beginPath();
+                        ctx.arc(epi2D.x, epi2D.y, 3.8, 0, Math.PI * 2);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fill();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillText('Epicentro', epi2D.x + 8, epi2D.y - 4);
+                    }
+
+                    if (w.type !== 'swarm' && w.radius > 22 && life > 0.22) {
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.fillStyle = `rgba(${w.color}, ${Math.min(1, life * 1.4)})`;
+                        ctx.textAlign = 'left';
+                        ctx.fillText(`Onda ${w.type}`, hypo2D.x + w.radius * 0.707 + 5, hypo2D.y - w.radius * 0.707);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            if (flashAlpha > 0.01) {
+                ctx.fillStyle = `rgba(254, 240, 138, ${flashAlpha})`;
+                ctx.fillRect(0, 0, width, height);
+                flashAlpha *= Math.pow(0.02, dt);
+            }
+
+            ctx.restore();
+        }
+
+        function drawForceArrow3D(x1, y1, x2, y2, color, label, isTop) {
+            ctx.save();
+            const headLen = 11;
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+
+            ctx.font = 'bold 10.5px Inter, sans-serif';
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2 + (isTop ? -12 : 18);
+            ctx.fillText(label, midX, midY);
+            ctx.restore();
+        }
+
+        // --- 6. DISEGNO SISMOGRAFO MULTICOLORE (RALLENTATO PER CHIAREZZA DIDATTICA) ---
+        function updateAndDrawSeismograph(dt) {
+            let signal = (Math.random() - 0.5) * 1.0;
+            let waveType = 'quiet';
+
+            // 1. Segnale principale (Onde P e S ben separate nel tempo)
+            if (activeQuakeWaveTimer >= 0) {
+                activeQuakeWaveTimer += dt;
+                const intensityScale = currentRock.maxEnergy / 100;
+
+                // Onde P: da 0.15s a 1.35s
+                if (activeQuakeWaveTimer >= 0.15 && activeQuakeWaveTimer < 1.35) {
+                    waveType = 'P';
+                    const envP = Math.sin(((activeQuakeWaveTimer - 0.15) / 1.20) * Math.PI);
+                    signal += Math.sin(activeQuakeWaveTimer * 55) * 12 * envP * intensityScale;
+                }
+
+                // Onde S: da 1.55s a 3.95s
+                if (activeQuakeWaveTimer >= 1.55 && activeQuakeWaveTimer < 3.95) {
+                    waveType = 'S';
+                    const progressS = (activeQuakeWaveTimer - 1.55) / 2.40;
+                    const envS = Math.sin(progressS * Math.PI) * (1 - progressS * 0.35);
+                    signal += Math.sin(activeQuakeWaveTimer * 32) * 26 * envS * intensityScale;
+                }
+
+                if (activeQuakeWaveTimer >= 4.05) {
+                    activeQuakeWaveTimer = -1;
+                }
+            }
+
+            // 2. Segnale micro-scosse dello sciame
+            if (activeSwarmPulse > 0.02) {
+                if (waveType === 'quiet') {
+                    waveType = 'swarm';
+                }
+                signal += Math.sin(performance.now() * 0.045) * 10 * activeSwarmPulse;
+                activeSwarmPulse *= Math.pow(0.14, dt);
+            } else {
+                activeSwarmPulse = 0;
+            }
+
+            const quakeBadge = document.getElementById('quake-badge');
+            if (activeQuakeWaveTimer < 0) {
+                if (scheduledAftershocks.length > 0 || activeSwarmPulse > 0.08) {
+                    quakeBadge.textContent = '🟣 Sciame sismico attivo';
+                    quakeBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/40';
+                } else {
+                    quakeBadge.textContent = 'Quietitudine sismica';
+                    quakeBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                }
+            }
+
+            seismoHistory.push({ val: signal, wave: waveType });
+            if (seismoHistory.length > SEISMO_POINTS) {
+                seismoHistory.shift();
+            }
+
+            const rect = seismoCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = rect.width || 328;
+            const h = rect.height || 88;
+
+            if (seismoCanvas.width !== Math.round(w * dpr) || seismoCanvas.height !== Math.round(h * dpr)) {
+                seismoCanvas.width = Math.round(w * dpr);
+                seismoCanvas.height = Math.round(h * dpr);
+            }
+
+            sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sCtx.clearRect(0, 0, w, h);
+
+            sCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            sCtx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 24) {
+                sCtx.beginPath();
+                sCtx.moveTo(gx, 0);
+                sCtx.lineTo(gx, h);
+                sCtx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 24) {
+                sCtx.beginPath();
+                sCtx.moveTo(0, gy);
+                sCtx.lineTo(w, gy);
+                sCtx.stroke();
+            }
+
+            const midY = h / 2;
+            sCtx.beginPath();
+            sCtx.moveTo(0, midY);
+            sCtx.lineTo(w, midY);
+            sCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            sCtx.stroke();
+
+            const WAVE_COLORS = {
+                quiet: '#34d399',
+                P:     '#38bdf8',
+                S:     '#fb923c',
+                swarm: '#e879f9'
+            };
+
+            for (let i = 1; i < seismoHistory.length; i++) {
+                const prev = seismoHistory[i - 1];
+                const curr = seismoHistory[i];
+                const x1 = ((i - 1) / (SEISMO_POINTS - 1)) * w;
+                const y1 = midY + prev.val;
+                const x2 = (i / (SEISMO_POINTS - 1)) * w;
+                const y2 = midY + curr.val;
+
+                sCtx.beginPath();
+                sCtx.moveTo(x1, y1);
+                sCtx.lineTo(x2, y2);
+                sCtx.strokeStyle = WAVE_COLORS[curr.wave] || WAVE_COLORS.quiet;
+                sCtx.lineWidth = curr.wave === 'quiet' ? 1.5 : 2.1;
+                sCtx.stroke();
+            }
+        }
+
+        // --- 7. AGGIORNAMENTO INTERFACCIA UI ---
+        function updateUI() {
+            const pct = Math.min(100, Math.round((elasticEnergy / currentRock.maxEnergy) * 100));
+            const bar = document.getElementById('energy-bar');
+            const pctBadge = document.getElementById('energy-percent');
+            const statState = document.getElementById('stat-state');
+
+            bar.style.width = `${pct}%`;
+            pctBadge.textContent = `${pct}%`;
+
+            if (pct === 0) {
+                pctBadge.className = 'tabular-nums font-extrabold px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700';
+                statState.textContent = scheduledAftershocks.length > 0 ? 'Assestamento' : 'Stabile';
+                statState.className = scheduledAftershocks.length > 0
+                    ? 'text-[11px] font-extrabold text-fuchsia-300 mt-0.5'
+                    : 'text-[11px] font-extrabold text-emerald-300 mt-0.5';
+            } else if (pct < 78) {
+                pctBadge.className = 'tabular-nums font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                statState.textContent = 'In tensione';
+                statState.className = 'text-[11px] font-extrabold text-amber-300 mt-0.5';
+            } else {
+                pctBadge.className = 'tabular-nums font-extrabold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50';
+                statState.textContent = 'Premonitrici!';
+                statState.className = 'text-[11px] font-extrabold text-rose-400 mt-0.5';
+            }
+
+            document.getElementById('stat-slip').textContent = `${totalSlipMeters.toFixed(1).replace('.', ',')} m`;
+            document.getElementById('stat-quakes').textContent = quakeCount;
+        }
+
+        // --- 8. GESTIONE EVENTI E PULSANTI ---
+        const chargeSpeedSlider = document.getElementById('charge-speed-slider');
+        const chargeSpeedBadge = document.getElementById('charge-speed-badge');
+
+        chargeSpeedSlider.addEventListener('input', (e) => {
+            chargeSpeed = parseFloat(e.target.value);
+            chargeSpeedBadge.textContent = `${chargeSpeed} u/sec`;
+        });
+
+        const btnCharge = document.getElementById('btn-charge');
+        const btnAutoCharge = document.getElementById('btn-auto-charge');
+
+        function startManualCharge(e) {
+            if (e) e.preventDefault();
+            isChargingManual = true;
+            btnCharge.classList.add('ring-2', 'ring-amber-300');
+        }
+
+        function stopManualCharge() {
+            isChargingManual = false;
+            btnCharge.classList.remove('ring-2', 'ring-amber-300');
+        }
+
+        btnCharge.addEventListener('mousedown', startManualCharge);
+        btnCharge.addEventListener('touchstart', startManualCharge, { passive: false });
+        window.addEventListener('mouseup', stopManualCharge);
+        window.addEventListener('touchend', stopManualCharge);
+
+        btnCharge.addEventListener('click', () => {
+            elasticEnergy += currentRock.maxEnergy * 0.08;
+            if (elasticEnergy >= currentRock.maxEnergy) {
+                triggerRupture();
+            }
+            updateUI();
+        });
+
+        btnAutoCharge.addEventListener('click', () => {
+            isAutoCharging = !isAutoCharging;
+            if (isAutoCharging) {
+                btnAutoCharge.textContent = '⏸ Stop';
+                btnAutoCharge.classList.remove('bg-slate-800', 'text-sky-300');
+                btnAutoCharge.classList.add('bg-emerald-600', 'text-white');
+            } else {
+                btnAutoCharge.textContent = '▶ Auto';
+                btnAutoCharge.classList.remove('bg-emerald-600', 'text-white');
+                btnAutoCharge.classList.add('bg-slate-800', 'text-sky-300');
+            }
+        });
+
+        const rockButtons = {
+            low: document.getElementById('btn-rock-low'),
+            med: document.getElementById('btn-rock-med'),
+            high: document.getElementById('btn-rock-high')
+        };
+
+        function selectRockPreset(key) {
+            currentRock = ROCK_PRESETS[key];
+            elasticEnergy = Math.min(elasticEnergy, currentRock.maxEnergy * 0.95);
+
+            Object.entries(rockButtons).forEach(([k, btn]) => {
+                if (k === key) {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition';
+                } else {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition';
+                }
+            });
+            updateUI();
+        }
+
+        rockButtons.low.addEventListener('click', () => selectRockPreset('low'));
+        rockButtons.med.addEventListener('click', () => selectRockPreset('med'));
+        rockButtons.high.addEventListener('click', () => selectRockPreset('high'));
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            elasticEnergy = 0;
+            permanentOffset = 0;
+            totalSlipMeters = 0;
+            quakeCount = 0;
+            seismicWaves = [];
+            swarmEvents = [];
+            scheduledAftershocks = [];
+            shakeIntensity = 0;
+            activeQuakeWaveTimer = -1;
+            activeSwarmPulse = 0;
+            seismoHistory = Array.from({ length: SEISMO_POINTS }, () => ({ val: 0, wave: 'quiet' }));
+
+            if (isAutoCharging) {
+                btnAutoCharge.click();
+            }
+            updateUI();
+        });
+
+        const simplificationsModal = document.getElementById('simplifications-modal');
+        document.getElementById('btn-simplifications').addEventListener('click', () => {
+            simplificationsModal.classList.remove('hidden');
+            simplificationsModal.classList.add('flex');
+        });
+        function closeModal() {
+            simplificationsModal.classList.add('hidden');
+            simplificationsModal.classList.remove('flex');
+        }
+        document.getElementById('btn-close-simplifications').addEventListener('click', closeModal);
+        document.getElementById('btn-ok-simplifications').addEventListener('click', closeModal);
+        simplificationsModal.addEventListener('click', (e) => {
+            if (e.target === simplificationsModal) closeModal();
+        });
+
+        // --- 9. LOOP PRINCIPALE DI ANIMAZIONE ---
+        resizeCanvas();
+        updateUI();
+
+        let lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            const swarmEnabled = document.getElementById('chk-swarm').checked;
+
+            // Gestione caricamento energia elastica con velocità regolabile
+            if (isChargingManual || isAutoCharging) {
+                elasticEnergy += chargeSpeed * dt;
+
+                // Scosse premonitrici (foreshocks) quando l'energia supera il 78%
+                if (swarmEnabled && elasticEnergy / currentRock.maxEnergy > 0.78) {
+                    foreshockCooldown -= dt;
+                    if (foreshockCooldown <= 0) {
+                        spawnMicroQuake('foreshock', 0.45 + Math.random() * 0.35);
+                        foreshockCooldown = 0.65 + Math.random() * 0.55;
+                    }
+                }
+
+                if (elasticEnergy >= currentRock.maxEnergy) {
+                    triggerRupture();
+                }
+                updateUI();
+            }
+
+            // Gestione repliche post-terremoto (aftershocks)
+            if (scheduledAftershocks.length > 0) {
+                for (let i = scheduledAftershocks.length - 1; i >= 0; i--) {
+                    scheduledAftershocks[i].timer -= dt;
+                    if (scheduledAftershocks[i].timer <= 0) {
+                        if (swarmEnabled) {
+                            spawnMicroQuake('aftershock', scheduledAftershocks[i].strength);
+                        }
+                        scheduledAftershocks.splice(i, 1);
+                        updateUI();
+                    }
+                }
+            }
+
+            drawMainScene(dt);
+            updateAndDrawSeismograph(dt);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
