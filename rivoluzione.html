@@ -97,8 +97,8 @@
                 </div>
 
                 <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <div class="font-bold text-amber-300 mb-1">3. Orbite complanari (inclinazione di 5,14° omessa)</div>
-                    <p>Nella simulazione 2D Terra e Luna giacciono sullo stesso identico piano orbitale, facendo apparire un allineamento perfetto ad ogni Novilunio e Plenilunio. Nella realtà l'orbita lunare è leggermente inclinata di <strong>5,14°</strong> rispetto a quella della Terra: per questo, nella maggior parte dei mesi, la Luna nuova o piena passa poco sopra o poco sotto rispetto al Sole e non provoca eclissi.</p>
+                    <div class="font-bold text-amber-300 mb-1">3. Vista principale dall'alto e inclinazione enfatizzata in prospettiva</div>
+                    <p>Nella vista principale dall'alto Terra e Luna appaiono proiettate sullo stesso piano 2D. Nel riquadro <strong>"Inclinazione Orbite (5,14°)"</strong> a destra è invece mostrato il moto reale in prospettiva 3D: l'orbita lunare è inclinata di <strong>5,14°</strong> rispetto al piano dell'orbita terrestre (angolo leggermente enfatizzato nel disegno per chiarezza), motivo per cui la Luna passa quasi sempre sopra o sotto il piano terrestre ed evita eclissi ogni mese.</p>
                 </div>
             </div>
 
@@ -110,97 +110,116 @@
         </div>
     </div>
 
-    <!-- PANNELLO INFERIORE SINISTRO: Controlli Velocità, Scie e Contatori Temporali -->
-    <div class="fixed bottom-2.5 left-2.5 z-20 flex flex-col gap-2 w-[350px] max-w-[calc(100vw-1.25rem)]">
-        <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
-            
-            <!-- Contatori Temporali (Giorni, Mesi, Orbite) -->
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-2 rounded-xl border border-slate-800 text-center">
-                <div>
-                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Tempo</div>
-                    <div id="stat-days" class="text-sm font-extrabold text-amber-300 tabular-nums">0,0 g</div>
+    <!-- COLONNA SINISTRA UNIFICATA: Tutti e 3 i riquadri impilati uno sotto l'altro -->
+    <aside class="fixed top-[68px] bottom-2.5 left-2.5 z-20 flex flex-col justify-between gap-1.5 w-[355px] max-w-[calc(100vw-1.25rem)] pointer-events-none">
+        
+        <div class="flex flex-col gap-1.5 overflow-y-auto pr-0.5 pointer-events-auto">
+            <!-- 1. RIQUADRO PROSPETTIVA 3D: Incl. 5,14° tra Piano Eclittica e Orbita Lunare -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-2.5 shadow-2xl text-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 whitespace-nowrap">
+                        📐 Inclinazione Orbite (5,14°)
+                    </span>
+                    <span id="node-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 whitespace-nowrap">
+                        Sopra l'eclittica
+                    </span>
                 </div>
-                <div class="border-x border-slate-800">
-                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Lunazioni</div>
-                    <div id="stat-synodic" class="text-sm font-extrabold text-sky-300 tabular-nums">0,00</div>
+
+                <div class="relative w-full h-[112px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden mb-1">
+                    <canvas id="tiltCanvas" class="w-full h-full block"></canvas>
                 </div>
-                <div>
-                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Giri Siderei</div>
-                    <div id="stat-sidereal" class="text-sm font-extrabold text-fuchsia-300 tabular-nums">0,00</div>
+
+                <div class="text-[10.5px] text-slate-300 leading-tight">
+                    L'orbita lunare (<span class="text-fuchsia-300 font-semibold">viola</span>) è inclinata di <strong class="text-amber-300">5,14°</strong> sull'<span class="text-sky-300 font-semibold">eclittica</span> e la incrocia solo nei due <span class="text-emerald-300 font-semibold">nodi</span>.
                 </div>
             </div>
 
-            <!-- Controllo Velocità Animazione -->
-            <div>
-                <div class="flex justify-between items-center text-xs mb-1">
-                    <span class="font-semibold text-slate-200">Velocità Simulazione:</span>
-                    <span id="speed-badge" class="w-[88px] text-center tabular-nums font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">4,0 g/sec</span>
+            <!-- 2. RIQUADRO ZOOM: "Vista dalla Terra / Fasi Lunari" -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-2.5 shadow-2xl text-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 whitespace-nowrap">
+                        🔭 Vista dalla Terra
+                    </span>
+                    <span id="phase-name-badge" class="w-[152px] text-center shrink-0 whitespace-nowrap text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                        🌑 Novilunio
+                    </span>
                 </div>
-                <input type="range" id="speed-slider" min="0.5" max="15" step="0.5" value="4" class="w-full cursor-pointer h-1.5">
-                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
-                    <span>Lenta (0,5 g/s)</span>
-                    <span>Media</span>
-                    <span>Rapida (15 g/s)</span>
+
+                <div class="relative w-full h-[98px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden mb-1">
+                    <canvas id="zoomCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <div class="text-[10.5px] text-slate-300 leading-tight">
+                    <strong class="text-amber-300">Perché 29,5g e non 27,3g?</strong> Oltre al giro siderale (<span class="text-emerald-300 font-semibold">27,3g</span>), servono <span class="text-sky-300 font-semibold">2,2g</span> per riallinearsi col Sole.
                 </div>
             </div>
 
-            <!-- Opzioni Visive (Scia Epicicloide, Raggi Solari, Riferimento Stelle) -->
-            <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 pt-2 border-t border-slate-800 text-xs text-slate-200">
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="chk-moon-trail" checked class="w-3.5 h-3.5 rounded accent-fuchsia-500 cursor-pointer">
-                    <span>Scia orbita Luna</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="chk-earth-trail" checked class="w-3.5 h-3.5 rounded accent-sky-400 cursor-pointer">
-                    <span>Orbita ellittica Terra</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="chk-sidereal-ref" checked class="w-3.5 h-3.5 rounded accent-emerald-400 cursor-pointer">
-                    <span>Direzione stelle fisse</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="chk-sun-rays" checked class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer">
-                    <span>Allineamento Sole</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
-                    <input type="checkbox" id="chk-ellipse-details" checked class="w-3.5 h-3.5 rounded accent-amber-300 cursor-pointer">
-                    <span>Mostra fuochi, Perielio/Afelio e Perigeo/Apogeo</span>
-                </label>
+            <!-- 3. RIQUADRO CONTROLLI: Contatori, Velocità e Opzioni Visive -->
+            <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-2.5 shadow-2xl space-y-2">
+                <!-- Contatori Temporali -->
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800 text-center">
+                    <div>
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Tempo</div>
+                        <div id="stat-days" class="text-xs font-extrabold text-amber-300 tabular-nums">0,0 g</div>
+                    </div>
+                    <div class="border-x border-slate-800">
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Lunazioni</div>
+                        <div id="stat-synodic" class="text-xs font-extrabold text-sky-300 tabular-nums">0,00</div>
+                    </div>
+                    <div>
+                        <div class="text-[9.5px] text-slate-400 uppercase font-semibold">Giri Siderei</div>
+                        <div id="stat-sidereal" class="text-xs font-extrabold text-fuchsia-300 tabular-nums">0,00</div>
+                    </div>
+                </div>
+
+                <!-- Controllo Velocità Animazione -->
+                <div>
+                    <div class="flex justify-between items-center text-[11px] mb-0.5">
+                        <span class="font-semibold text-slate-200">Velocità Simulazione:</span>
+                        <span id="speed-badge" class="w-[82px] text-center tabular-nums font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">4,0 g/sec</span>
+                    </div>
+                    <input type="range" id="speed-slider" min="0.5" max="15" step="0.5" value="4" class="w-full cursor-pointer h-1.5">
+                </div>
+
+                <!-- Opzioni Visive -->
+                <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-1.5 border-t border-slate-800 text-[11px] text-slate-200">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-moon-trail" checked class="w-3.5 h-3.5 rounded accent-fuchsia-500 cursor-pointer">
+                        <span>Scia orbita Luna</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-earth-trail" checked class="w-3.5 h-3.5 rounded accent-sky-400 cursor-pointer">
+                        <span>Orbita ellittica Terra</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-sidereal-ref" checked class="w-3.5 h-3.5 rounded accent-emerald-400 cursor-pointer">
+                        <span>Direzione stelle fisse</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chk-sun-rays" checked class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer">
+                        <span>Allineamento Sole</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
+                        <input type="checkbox" id="chk-ellipse-details" checked class="w-3.5 h-3.5 rounded accent-amber-300 cursor-pointer">
+                        <span>Mostra fuochi, Perielio/Afelio e Perigeo/Apogeo</span>
+                    </label>
+                </div>
             </div>
         </div>
 
         <!-- Crediti Didattici -->
-        <div class="pointer-events-none bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-3 py-1 rounded-full text-[11px] text-slate-300 shadow-lg w-fit">
+        <div class="pointer-events-none bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-3 py-1 rounded-full text-[11px] text-slate-300 shadow-lg w-fit shrink-0">
             Progetto didattico di <strong class="text-slate-100">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
         </div>
-    </div>
-
-    <!-- PANNELLO INFERIORE DESTRO: Riquadro Zoom "Vista dalla Terra / Fasi Lunari" -->
-    <div class="fixed bottom-2.5 right-2.5 z-20 w-[330px] max-w-[calc(100vw-1.25rem)] bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl text-slate-100">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5 whitespace-nowrap">
-                🔭 Vista dalla Terra
-            </span>
-            <span id="phase-name-badge" class="w-[154px] text-center shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
-                🌑 Novilunio
-            </span>
-        </div>
-
-        <!-- Mini Canvas Zoom: Geometria Locale + Aspetto Disco Lunare -->
-        <div class="relative w-full h-[126px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden mb-2">
-            <canvas id="zoomCanvas" class="w-full h-full block"></canvas>
-        </div>
-
-        <!-- Spiegazione Didattica Sidereo vs Sinodico -->
-        <div class="text-[11px] text-slate-300 leading-snug">
-            <strong class="text-amber-300">Perché 29,5g e non 27,3g?</strong> Mentre la Luna compie un giro completo rispetto alle stelle (<span class="text-emerald-300 font-semibold">27,3g</span>), la Terra avanza sull'orbita: servono <span class="text-sky-300 font-semibold">2,2 giorni</span> in più per riallinearsi col Sole.
-        </div>
-    </div>
+    </aside>
 
     <script>
-        // --- 1. CONFIGURAZIONE CANVAS PRINCIPALE E ZOOM ---
+        // --- 1. CONFIGURAZIONE CANVAS PRINCIPALE, PROSPETTIVA E ZOOM ---
         const canvas = document.getElementById('orbitCanvas');
         const ctx = canvas.getContext('2d');
+
+        const tiltCanvas = document.getElementById('tiltCanvas');
+        const tCtx = tiltCanvas.getContext('2d');
 
         const zoomCanvas = document.getElementById('zoomCanvas');
         const zCtx = zoomCanvas.getContext('2d');
@@ -214,13 +233,16 @@
         const YEAR_DAYS = 365.256;
         const SIDEREAL_MONTH = 27.3217; // Periodo orbitale rispetto alle stelle fisse
         const SYNODIC_MONTH = 29.5306;  // Periodo tra due fasi uguali (lunazione)
-        const APSIDAL_PRECESSION_YEARS = 8.85; // Periodo di rotazione dell'asse maggiore lunare (~40,7°/anno)
+        const APSIDAL_PRECESSION_YEARS = 8.85; // Rotazione asse maggiore lunare in senso antiorario (~40,7°/anno)
+        const NODAL_REGRESSION_YEARS = 18.61;  // Retrocessione della linea dei nodi in senso orario (~19,3°/anno)
 
         // Velocità angolari (radianti al giorno, senso antiorario visto dal Polo Nord)
         const EARTH_OMEGA = (Math.PI * 2) / YEAR_DAYS;
         const MOON_SIDEREAL_OMEGA = (Math.PI * 2) / SIDEREAL_MONTH;
         const MOON_APSIS_OMEGA = (Math.PI * 2) / (APSIDAL_PRECESSION_YEARS * YEAR_DAYS);
+        const MOON_NODE_OMEGA = -(Math.PI * 2) / (NODAL_REGRESSION_YEARS * YEAR_DAYS); // Retrograda (senso orario)
         const INITIAL_MOON_APSIS_ANGLE = 0.62; // ~35,5° di inclinazione iniziale rispetto all'asse maggiore terrestre
+        const INITIAL_NODE_ANGLE = Math.PI * 0.32; // Orientamento iniziale della linea dei nodi (così a t=0 la Luna non è esattamente sul nodo)
 
         // Raggi orbitali ed eccentricità (accentuate a scopo didattico per rendere evidente l'ellisse)
         let earthSemiMajor = 250;
@@ -257,15 +279,22 @@
             canvas.height = height * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            centerX = width / 2;
-            centerY = height / 2 + 10;
+            // Tutto lo spazio a destra della colonna sinistra (355px) è completamente libero!
+            const leftPad = width > 820 ? 385 : 24;
+            const rightPad = 48;
+            const topPad = 78;
+            const bottomPad = width > 820 ? 32 : 280;
 
-            const usableH = height - 160;
-            const usableW = width - 120;
-            const minDim = Math.min(usableW, usableH);
+            const freeW = Math.max(260, width - leftPad - rightPad);
+            const freeH = Math.max(240, height - topPad - bottomPad);
 
-            earthSemiMajor = Math.max(135, Math.min(315, minDim * 0.40));
-            moonSemiMajor = Math.max(30, Math.min(54, earthSemiMajor * 0.20));
+            const maxRx = freeW * 0.43;
+            const maxRy = freeH * 0.44;
+            earthSemiMajor = Math.max(130, Math.min(310, maxRx, maxRy / Math.sqrt(1 - earthEcc * earthEcc)));
+            moonSemiMajor = Math.max(28, Math.min(52, earthSemiMajor * 0.20));
+
+            centerX = leftPad + freeW * 0.54;
+            centerY = topPad + freeH * 0.50;
 
             rebuildTrail();
         }
@@ -313,12 +342,19 @@
             // Angolo di fase sinodico (0 = Novilunio, PI/2 = Primo Quarto, PI = Plenilunio, 3PI/2 = Ultimo Quarto)
             const phaseAngle = ((moonSiderealAngle - (earthAngle + Math.PI)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
 
+            // Longitudine del nodo ascendente (retrograda di ~19,3°/anno) e latitudine eclittica reale (incl. 5,14°)
+            const ascendingNodeAngle = INITIAL_NODE_ANGLE + tDays * MOON_NODE_OMEGA;
+            const argumentOfLatitude = moonSiderealAngle - ascendingNodeAngle; // Angolo della Luna rispetto al Nodo Ascendente
+            const realInclinationRad = (5.145 * Math.PI) / 180;
+            const eclipticLatRad = Math.asin(Math.sin(realInclinationRad) * Math.sin(argumentOfLatitude));
+
             return {
                 earthAngle, ex, ey,
                 moonSiderealAngle, mx, my,
                 phaseAngle,
                 earthSemiMinor, earthFocalDist,
-                moonSemiMinor, moonFocalDist, moonApsisAngle
+                moonSemiMinor, moonFocalDist, moonApsisAngle,
+                ascendingNodeAngle, argumentOfLatitude, eclipticLatRad
             };
         }
 
@@ -596,12 +632,210 @@
             ctx.restore();
         }
 
-        // --- 4. RIQUADRO ZOOM SINCRONIZZATO: "VISTA DALLA TERRA / FASI LUNARI" ---
+        // --- 4A. RIQUADRO PROSPETTIVA 3D: INCLINAZIONE TRA ORBITA TERRESTRE E LUNARE ---
+        function drawTiltPerspectivePanel(pos) {
+            const rect = tiltCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = rect.width || 331;
+            const h = rect.height || 112;
+            if (tiltCanvas.width !== Math.round(w * dpr) || tiltCanvas.height !== Math.round(h * dpr)) {
+                tiltCanvas.width = Math.round(w * dpr);
+                tiltCanvas.height = Math.round(h * dpr);
+            }
+            tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            tCtx.clearRect(0, 0, w, h);
+
+            // Proiezione obliqua centrata sulla Terra per apprezzare l'angolo tra i due piani orbitali
+            const cx = w * 0.52;
+            const cy = h * 0.54;
+            const viewPitch = 0.30; // Schiacciamento prospettico adattato all'altezza
+            const visualTilt = (14.5 * Math.PI) / 180; // 5,14° reali enfatizzati per chiarezza didattica
+
+            function project3D(x, y, z) {
+                return {
+                    px: cx + x,
+                    py: cy - y * viewPitch - z
+                };
+            }
+
+            // 1. Piano di riferimento dell'Eclittica (piano dell'orbita terrestre attorno alla Terra)
+            const planeRx = 104;
+            const planeRy = 104;
+            tCtx.save();
+            tCtx.beginPath();
+            tCtx.ellipse(cx, cy, planeRx, planeRy * viewPitch, 0, 0, Math.PI * 2);
+            tCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+            tCtx.fill();
+            tCtx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+            tCtx.setLineDash([4, 4]);
+            tCtx.lineWidth = 1.2;
+            tCtx.stroke();
+            tCtx.setLineDash([]);
+
+            // 2. Direzione del Sole sul piano dell'eclittica (sincronizzata con earthAngle)
+            const sunDirX = -Math.cos(pos.earthAngle);
+            const sunDirY = -Math.sin(pos.earthAngle);
+            const sunProj = project3D(sunDirX * 138, sunDirY * 138, 0);
+
+            tCtx.beginPath();
+            tCtx.moveTo(cx, cy);
+            tCtx.lineTo(sunProj.px, sunProj.py);
+            tCtx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+            tCtx.lineWidth = 1.3;
+            tCtx.stroke();
+
+            const clampedSunX = Math.max(24, Math.min(w - 24, sunProj.px));
+            const clampedSunY = Math.max(16, Math.min(h - 14, sunProj.py));
+            tCtx.beginPath();
+            tCtx.arc(clampedSunX, clampedSunY, 6.5, 0, Math.PI * 2);
+            tCtx.fillStyle = '#facc15';
+            tCtx.fill();
+            tCtx.font = 'bold 9px Inter, sans-serif';
+            tCtx.fillStyle = '#fde047';
+            tCtx.textAlign = 'center';
+            tCtx.fillText('Sole', clampedSunX, clampedSunY - 9);
+
+            // 3. Linea dei Nodi (intersezione tra il piano inclinato dell'orbita lunare e il piano dell'eclittica)
+            const nodeAng = pos.ascendingNodeAngle;
+            const moonOrbitR3D = 76;
+            const ascNode3D = { x: Math.cos(nodeAng) * moonOrbitR3D, y: Math.sin(nodeAng) * moonOrbitR3D, z: 0 };
+            const descNode3D = { x: -ascNode3D.x, y: -ascNode3D.y, z: 0 };
+            const ascProj = project3D(ascNode3D.x, ascNode3D.y, 0);
+            const descProj = project3D(descNode3D.x, descNode3D.y, 0);
+
+            tCtx.beginPath();
+            tCtx.moveTo(descProj.px, descProj.py);
+            tCtx.lineTo(ascProj.px, ascProj.py);
+            tCtx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            tCtx.setLineDash([3, 3]);
+            tCtx.lineWidth = 1.2;
+            tCtx.stroke();
+            tCtx.setLineDash([]);
+
+            // 4. Orbita Lunare Inclinata 3D (arco sopra l'eclittica continuo, arco sotto tratteggiato)
+            const steps = 96;
+            const orbitPts = [];
+            for (let i = 0; i <= steps; i++) {
+                const u = (i / steps) * Math.PI * 2;
+                const theta = nodeAng + u;
+                const x = Math.cos(theta) * moonOrbitR3D;
+                const y = Math.sin(theta) * moonOrbitR3D * Math.cos(visualTilt);
+                const z = Math.sin(u) * moonOrbitR3D * Math.sin(visualTilt);
+                const p = project3D(x, y, z);
+                orbitPts.push({ px: p.px, py: p.py, z });
+            }
+
+            // Arco inferiore (z <= 0)
+            tCtx.beginPath();
+            let startedUnder = false;
+            for (let i = 0; i < orbitPts.length; i++) {
+                if (orbitPts[i].z <= 0) {
+                    if (!startedUnder) { tCtx.moveTo(orbitPts[i].px, orbitPts[i].py); startedUnder = true; }
+                    else tCtx.lineTo(orbitPts[i].px, orbitPts[i].py);
+                } else {
+                    startedUnder = false;
+                }
+            }
+            tCtx.strokeStyle = 'rgba(217, 70, 239, 0.45)';
+            tCtx.setLineDash([3, 3]);
+            tCtx.lineWidth = 1.5;
+            tCtx.stroke();
+            tCtx.setLineDash([]);
+
+            // Arco superiore (z >= 0)
+            tCtx.beginPath();
+            let startedOver = false;
+            for (let i = 0; i < orbitPts.length; i++) {
+                if (orbitPts[i].z >= 0) {
+                    if (!startedOver) { tCtx.moveTo(orbitPts[i].px, orbitPts[i].py); startedOver = true; }
+                    else tCtx.lineTo(orbitPts[i].px, orbitPts[i].py);
+                } else {
+                    startedOver = false;
+                }
+            }
+            tCtx.strokeStyle = '#e879f9';
+            tCtx.lineWidth = 2;
+            tCtx.stroke();
+
+            // Punti Nodi
+            [ascProj, descProj].forEach((np, idx) => {
+                tCtx.beginPath();
+                tCtx.arc(np.px, np.py, 3.2, 0, Math.PI * 2);
+                tCtx.fillStyle = '#34d399';
+                tCtx.fill();
+                if (idx === 0) {
+                    tCtx.font = '600 9px Inter, sans-serif';
+                    tCtx.fillStyle = '#6ee7b7';
+                    tCtx.textAlign = np.px >= cx ? 'left' : 'right';
+                    tCtx.fillText('Nodo', np.px + (np.px >= cx ? 5 : -5), np.py + 3);
+                }
+            });
+
+            // 5. Posizione corrente della Luna in 3D + segmento verticale verso il piano dell'eclittica
+            const uNow = pos.argumentOfLatitude;
+            const mX3D = Math.cos(pos.moonSiderealAngle) * moonOrbitR3D;
+            const mY3D = Math.sin(pos.moonSiderealAngle) * moonOrbitR3D * Math.cos(visualTilt);
+            const mZ3D = Math.sin(uNow) * moonOrbitR3D * Math.sin(visualTilt);
+
+            const moonFootProj = project3D(mX3D, mY3D, 0);
+            const moon3DProj = project3D(mX3D, mY3D, mZ3D);
+
+            tCtx.beginPath();
+            tCtx.moveTo(moonFootProj.px, moonFootProj.py);
+            tCtx.lineTo(moon3DProj.px, moon3DProj.py);
+            tCtx.strokeStyle = mZ3D >= 0 ? '#fbbf24' : '#38bdf8';
+            tCtx.lineWidth = 1.6;
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(moonFootProj.px, moonFootProj.py, 2.5, 0, Math.PI * 2);
+            tCtx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+            tCtx.fill();
+
+            // Terra al centro (con asse terrestre inclinato di 23,4° rispetto alla perpendicolare all'eclittica)
+            const tilt23 = (23.44 * Math.PI) / 180;
+            tCtx.beginPath();
+            tCtx.moveTo(cx - Math.sin(tilt23) * 18, cy + Math.cos(tilt23) * 18);
+            tCtx.lineTo(cx + Math.sin(tilt23) * 18, cy - Math.cos(tilt23) * 18);
+            tCtx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+            tCtx.lineWidth = 1.5;
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+            tCtx.fillStyle = '#38bdf8';
+            tCtx.fill();
+            tCtx.strokeStyle = '#e0f2fe';
+            tCtx.lineWidth = 1.2;
+            tCtx.stroke();
+
+            // Sfera Luna in 3D
+            tCtx.beginPath();
+            tCtx.arc(moon3DProj.px, moon3DProj.py, 5.5, 0, Math.PI * 2);
+            tCtx.fillStyle = '#f8fafc';
+            tCtx.fill();
+            tCtx.strokeStyle = '#e879f9';
+            tCtx.lineWidth = 1.6;
+            tCtx.stroke();
+
+            // Etichette
+            tCtx.font = '600 9.5px Inter, sans-serif';
+            tCtx.fillStyle = '#7dd3fc';
+            tCtx.textAlign = 'left';
+            tCtx.fillText('Piano Eclittica (0°)', 8, h - 8);
+
+            tCtx.fillStyle = '#f0abfc';
+            tCtx.textAlign = 'right';
+            tCtx.fillText('Orbita Luna (5,14°)', w - 8, 14);
+            tCtx.restore();
+        }
+
+        // --- 4B. RIQUADRO ZOOM SINCRONIZZATO: "VISTA DALLA TERRA / FASI LUNARI" ---
         function drawZoomPanel(pos) {
             const rect = zoomCanvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            const w = rect.width || 306;
-            const h = rect.height || 126;
+            const w = rect.width || 331;
+            const h = rect.height || 98;
             if (zoomCanvas.width !== Math.round(w * dpr) || zoomCanvas.height !== Math.round(h * dpr)) {
                 zoomCanvas.width = Math.round(w * dpr);
                 zoomCanvas.height = Math.round(h * dpr);
@@ -611,13 +845,13 @@
 
             // Sinistra: Schema locale (Sole fisso a sinistra -> Terra al centro -> Luna ruota attorno)
             const leftCx = w * 0.28;
-            const leftCy = h * 0.54;
-            const orbitR = 36;
+            const leftCy = h * 0.55;
+            const orbitR = 29;
 
             // Raggi solari da sinistra
             zCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
             zCtx.lineWidth = 1.2;
-            [-22, 0, 22].forEach(dy => {
+            [-20, 0, 20].forEach(dy => {
                 zCtx.beginPath();
                 zCtx.moveTo(8, leftCy + dy);
                 zCtx.lineTo(26, leftCy + dy);
@@ -636,7 +870,7 @@
             zCtx.stroke();
 
             // Terra al centro (illuminata a sinistra)
-            const eR = 9;
+            const eR = 8.5;
             zCtx.beginPath();
             zCtx.arc(leftCx, leftCy, eR, Math.PI / 2, -Math.PI / 2, false);
             zCtx.fillStyle = '#38bdf8';
@@ -646,7 +880,7 @@
             zCtx.fillStyle = '#1e293b';
             zCtx.fill();
 
-            // Posizione Luna nel sistema Sole-fisso-a-sinistra (phaseAngle = 0 -> sinistra tra Sole e Terra)
+            // Posizione Luna nel sistema Sole-fisso-a-sinistra
             const localMoonAng = Math.PI - pos.phaseAngle;
             const lmx = leftCx + Math.cos(localMoonAng) * orbitR;
             const lmy = leftCy - Math.sin(localMoonAng) * orbitR;
@@ -660,8 +894,8 @@
             zCtx.stroke();
             zCtx.setLineDash([]);
 
-            // Disco Luna locale (sempre illuminata a sinistra)
-            const mR = 6;
+            // Disco Luna locale
+            const mR = 5.5;
             zCtx.beginPath();
             zCtx.arc(lmx, lmy, mR, Math.PI / 2, -Math.PI / 2, false);
             zCtx.fillStyle = '#f8fafc';
@@ -686,8 +920,8 @@
 
             // Destra: Disco Lunare come appare nel cielo terrestre (Emisfero Boreale)
             const rightCx = w * 0.78;
-            const rightCy = h * 0.56;
-            const diskR = 30;
+            const rightCy = h * 0.57;
+            const diskR = 24;
 
             zCtx.font = '600 9.5px Inter, sans-serif';
             zCtx.fillStyle = '#cbd5e1';
@@ -702,8 +936,8 @@
             zCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
             zCtx.lineWidth = 1;
             zCtx.stroke();
-            // Disegno esatto della fase illuminata nel cielo dell'Emisfero Boreale:
-            // "Gobba a ponente Luna crescente" -> al Primo Quarto (PI/2) è illuminata la metà DESTRA, all'Ultimo Quarto (3PI/2) la metà SINISTRA
+
+            // Disegno esatto della fase illuminata nel cielo dell'Emisfero Boreale
             const p = pos.phaseAngle;
             zCtx.save();
             zCtx.beginPath();
@@ -712,14 +946,12 @@
 
             zCtx.fillStyle = '#f8fafc';
             if (p <= Math.PI) {
-                // Fase Crescente (da 0 a PI): semicirconferenza DESTRA illuminata + terminatore ellittico
                 zCtx.beginPath();
                 zCtx.arc(rightCx, rightCy, diskR, -Math.PI / 2, Math.PI / 2, false);
                 const rx = diskR * Math.cos(p);
                 zCtx.ellipse(rightCx, rightCy, Math.abs(rx), diskR, 0, Math.PI / 2, -Math.PI / 2, rx < 0);
                 zCtx.fill();
             } else {
-                // Fase Calante (da PI a 2PI): semicirconferenza SINISTRA illuminata + terminatore ellittico
                 zCtx.beginPath();
                 zCtx.arc(rightCx, rightCy, diskR, Math.PI / 2, -Math.PI / 2, false);
                 const rx = diskR * Math.cos(p);
@@ -746,6 +978,20 @@
             else if (deg < 252) badge.textContent = '🌖 Gibbosa Calante';
             else if (deg < 288) badge.textContent = '🌗 Ultimo Quarto';
             else badge.textContent = '🌘 Luna Calante';
+
+            // Aggiorna badge quota rispetto all'eclittica nel riquadro prospettico
+            const latDeg = (pos.eclipticLatRad * 180) / Math.PI;
+            const nodeBadge = document.getElementById('node-status-badge');
+            if (Math.abs(latDeg) < 0.45) {
+                nodeBadge.textContent = '🟢 Sul Nodo (0,0°)';
+                nodeBadge.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 whitespace-nowrap';
+            } else if (latDeg > 0) {
+                nodeBadge.textContent = `⬆ +${latDeg.toFixed(1).replace('.', ',')}° sopra ecl.`;
+                nodeBadge.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 whitespace-nowrap';
+            } else {
+                nodeBadge.textContent = `⬇ ${latDeg.toFixed(1).replace('.', ',')}° sotto ecl.`;
+                nodeBadge.className = 'text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 whitespace-nowrap';
+            }
         }
 
         // --- 6. CONTROLLI INTERFACCIA UTENTE ---
@@ -846,6 +1092,7 @@
 
             const currentPos = getPositionsAtDay(elapsedDays);
             drawMainScene(currentPos);
+            drawTiltPerspectivePanel(currentPos);
             drawZoomPanel(currentPos);
             updateUI(currentPos);
         }
