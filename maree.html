@@ -45,7 +45,7 @@
             </div>
             <div>
                 <h1 class="text-sm sm:text-base font-extrabold text-sky-400 leading-none">Le Maree: Sole e Luna</h1>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Trascina <strong class="text-fuchsia-300">Luna</strong> e <strong class="text-amber-300">Sole</strong> sulle orbite</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Riferimento geocentrico • Trascina <strong class="text-fuchsia-300">Luna</strong> e direzione del <strong class="text-amber-300">Sole</strong></p>
             </div>
         </div>
 
@@ -76,20 +76,20 @@
         </div>
     </header>
 
-    <!-- PANNELLO ANGOLO INFERIORE SINISTRO: Interruttori Gravitazionali + Legenda Colori Netta + Crediti -->
+    <!-- PANNELLO ANGOLO INFERIORE SINISTRO: Interruttori Forze Mareali + Legenda Colori Netta + Crediti -->
     <div class="fixed bottom-2.5 left-2.5 z-20 flex flex-col gap-2 max-w-[340px]">
         <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
             <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Forze Gravitazionali</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Forze Mareali (Gradiente)</span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">Luna ≈ 2,2× Sole</span>
             </div>
 
-            <!-- Toggle Influenza Luna -->
+            <!-- Toggle Effetto Mareale Luna -->
             <div class="flex items-center justify-between gap-2 bg-slate-800/70 px-2.5 py-2 rounded-xl border border-fuchsia-500/30">
                 <div class="flex items-center gap-2">
                     <span class="w-4 h-1.5 rounded-full bg-fuchsia-500 inline-block shadow-[0_0_8px_#d946ef]"></span>
                     <div>
-                        <div class="text-xs font-bold text-fuchsia-300 leading-tight">Influenza Luna (69%)</div>
+                        <div class="text-xs font-bold text-fuchsia-300 leading-tight">Effetto mareale Luna (69%)</div>
                         <div class="text-[10px] text-slate-400">Profilo linea continua magenta</div>
                     </div>
                 </div>
@@ -99,12 +99,12 @@
                 </label>
             </div>
 
-            <!-- Toggle Influenza Sole -->
+            <!-- Toggle Effetto Mareale Sole -->
             <div class="flex items-center justify-between gap-2 bg-slate-800/70 px-2.5 py-2 rounded-xl border border-amber-500/30">
                 <div class="flex items-center gap-2">
                     <span class="w-4 h-1.5 border-t-2 border-dashed border-amber-400 inline-block"></span>
                     <div>
-                        <div class="text-xs font-bold text-amber-300 leading-tight">Influenza Sole (31%)</div>
+                        <div class="text-xs font-bold text-amber-300 leading-tight">Effetto mareale Sole (31%)</div>
                         <div class="text-[10px] text-slate-400">Profilo tratteggiato arancio/oro</div>
                     </div>
                 </div>
@@ -170,6 +170,11 @@
                 <input type="range" id="sun-slider" min="0" max="360" value="0" class="w-full cursor-pointer h-1.5" style="accent-color: #f59e0b;">
             </div>
         </div>
+
+        <!-- Nota didattica compatta sul modello di equilibrio -->
+        <p class="text-[10px] text-slate-400 leading-tight mt-2 pt-1.5 border-t border-slate-800/80">
+            Modello teorico di equilibrio (oceano globale uniforme): 2 alte e 2 basse maree ogni ~24h 50m.
+        </p>
     </div>
 
     <script>
@@ -186,7 +191,7 @@
         let sunAngle = 0;
         let earthRotation = 0;
 
-        // Stato forze gravitazionali attivabili/disattivabili
+        // Stato forze mareali attivabili/disattivabili
         let isMoonGravityActive = true;
         let isSunGravityActive = true;
 
@@ -284,7 +289,7 @@
             const moonPos = getBodyCoords(moonAngle, moonOrbitRadius);
 
             ctx.save();
-            // Orbita Sole
+            // Orbita apparente / direzione del Sole (riferimento geocentrico)
             ctx.beginPath();
             ctx.arc(centerX, centerY, sunOrbitRadius, 0, Math.PI * 2);
             ctx.strokeStyle = isSunGravityActive ? 'rgba(245, 158, 11, 0.22)' : 'rgba(148, 163, 184, 0.1)';
@@ -441,7 +446,7 @@
                 ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.fillStyle = '#94a3b8';
                 ctx.textAlign = 'center';
-                ctx.fillText('LIVELLO MARINO UNIFORME (Nessuna forza attiva)', centerX, centerY - baseOceanRadius - 18);
+                ctx.fillText('LIVELLO MARINO UNIFORME (Nessuna forza mareale attiva)', centerX, centerY - baseOceanRadius - 18);
                 ctx.restore();
                 return;
             }
@@ -486,7 +491,8 @@
                 const end = getBodyCoords(th, minR - 2);
                 drawArrow(start.x, start.y, end.x, end.y, 'rgba(148, 163, 184, 0.85)', 1.8);
 
-                const lblPos = getBodyCoords(th, minR + 22);
+                // Posizionata all'esterno del livello medio (baseOceanRadius + 24) per evitare sovrapposizioni con la freccia o l'acqua
+                const lblPos = getBodyCoords(th, baseOceanRadius + 24);
                 ctx.save();
                 ctx.font = '600 10px Inter, sans-serif';
                 ctx.fillStyle = '#94a3b8';
@@ -716,25 +722,25 @@
             else if (relDeg < 292.5) phaseBadge.textContent = '🌗 Ultimo Quarto';
             else phaseBadge.textContent = '🌘 Luna Calante';
 
-            // Casi di isolamento forze gravitazionali
+            // Casi di isolamento forze mareali
             if (!isMoonGravityActive && !isSunGravityActive) {
                 tideTitle.textContent = 'Nessuna Forza Mareale Attiva';
                 tideTitle.className = 'text-xs sm:text-sm font-extrabold text-slate-400 leading-snug';
-                tideDesc.textContent = 'Senza attrazione differenziale di Luna e Sole, gli oceani mantengono un livello sferico uniforme.';
+                tideDesc.textContent = 'Senza forze mareali differenziali (gradiente gravitazionale) di Luna e Sole, gli oceani mantengono un livello sferico uniforme.';
                 return;
             }
 
             if (isMoonGravityActive && !isSunGravityActive) {
                 tideTitle.textContent = 'Solo Marea Lunare (69% del totale)';
                 tideTitle.className = 'text-xs sm:text-sm font-extrabold text-fuchsia-300 leading-snug';
-                tideDesc.textContent = 'Influenza del Sole disattivata: i due rigonfiamenti oceanici seguono esclusivamente l’allineamento con la Luna.';
+                tideDesc.textContent = 'Effetto mareale del Sole disattivato: i due rigonfiamenti oceanici seguono esclusivamente l’allineamento con la Luna.';
                 return;
             }
 
             if (!isMoonGravityActive && isSunGravityActive) {
                 tideTitle.textContent = 'Solo Marea Solare (31% del totale)';
                 tideTitle.className = 'text-xs sm:text-sm font-extrabold text-amber-300 leading-snug';
-                tideDesc.textContent = 'Influenza della Luna disattivata: l’ampiezza della marea è meno della metà (0,46×) rispetto a quella lunare.';
+                tideDesc.textContent = 'Effetto mareale della Luna disattivato: l’ampiezza della marea è meno della metà (0,46×) rispetto a quella lunare.';
                 return;
             }
 
@@ -912,13 +918,15 @@
         function animate() {
             requestAnimationFrame(animate);
 
+            // La Terra ruota su se stessa molto più velocemente rispetto al moto orbitale della Luna
             if (isEarthRotating) {
-                earthRotation = (earthRotation + 0.008) % (Math.PI * 2);
+                earthRotation = (earthRotation + 0.05) % (Math.PI * 2);
             }
 
             if (isLunarAnimating) {
-                moonAngle = (moonAngle + 0.012) % (Math.PI * 2);
-                sunAngle = (sunAngle + 0.00095) % (Math.PI * 2);
+                const moonSpeed = 0.004;
+                moonAngle = (moonAngle + moonSpeed) % (Math.PI * 2);
+                sunAngle = (sunAngle + moonSpeed * (27.32 / 365.25)) % (Math.PI * 2);
                 updateTideInfo();
             }
 
