@@ -30,23 +30,21 @@
 </head>
 <body>
 
-    <!-- Canvas Principale a Schermo Intero (Sezione Crostale di Subduzione / Collisione) -->
+    <!-- Canvas Principale a Schermo Intero -->
     <canvas id="convCanvas" class="w-screen h-screen"></canvas>
 
-    <!-- BARRA SUPERIORE COMPATTA CON LE 4 SCHEDE (CON FUNZIONE PLAY / STOP) -->
+    <!-- BARRA SUPERIORE COMPATTA CON LE 4 SCHEDE -->
     <header id="main-header" class="fixed top-2.5 left-2.5 right-2.5 z-30 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3.5 py-2 shadow-2xl">
-        <!-- Titolo -->
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-lg">
                 🏔️
             </div>
             <div>
                 <h1 class="text-sm sm:text-base font-extrabold text-sky-400 leading-none">Margini Convergenti: Subduzione e Collisione</h1>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Clicca su una scheda per avviare o fermare il tempo • Densità delle placche e orogenesi</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Clicca su una scheda per avviare o fermare il tempo • Densità litosferica e orogenesi</p>
             </div>
         </div>
 
-        <!-- SELETTORE A 4 SCHEDE (Play / Stop integrato, allineato a destra lontano dal pannello sinistro) -->
         <nav class="flex flex-wrap items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-slate-800 ml-auto" aria-label="Scenari margini convergenti">
             <button id="tab-density" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition flex items-center gap-1.5" title="Clicca per avviare o fermare l'animazione">
                 <span class="tab-state-icon text-emerald-300">⏸</span> <span>⚖️ 1. Laboratorio Densità</span>
@@ -62,7 +60,6 @@
             </button>
         </nav>
 
-        <!-- Controlli Modale Semplificazioni e Reset -->
         <div class="flex items-center gap-2">
             <button id="btn-simplifications" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5 shadow-md" title="Leggi le semplificazioni didattiche adottate nel modello">
                 <span>ℹ️</span> <span>Semplificazioni</span>
@@ -87,18 +84,18 @@
 
             <div class="space-y-3 text-xs sm:text-[13px] text-slate-300 leading-relaxed max-h-[68vh] overflow-y-auto pr-1">
                 <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                    <div class="font-bold text-amber-300 mb-1">1. Principio di galleggiamento (Isostasia) e subduzione</div>
-                    <p>Affinché una placca possa sprofondare nell'astenosfera (densità media <strong>~3,30 g/cm³</strong>), deve essere sufficientemente fredda e densa. La <strong>litosfera oceanica</strong> raggiunge densità intorno a <strong>3,00–3,15 g/cm³</strong> e sprofonda sotto la crosta continentale (<strong>~2,70 g/cm³</strong>) o sotto una placca oceanica più giovane e calda.</p>
+                    <div class="font-bold text-amber-300 mb-1">1. Densità della Litosfera, Isostasia e Subduzione</div>
+                    <p>Una placca tettonica non è formata solo dalla crosta, ma dall'intera <strong>litosfera</strong> (crosta + mantello litosferico rigido). La litosfera continentale ha una densità media di <strong>~2,80–2,85 g/cm³</strong> (crosta ~2,70 g/cm³) e galleggia sull'astenosfera (<strong>~3,30 g/cm³</strong>). La <strong>litosfera oceanica</strong> giovane (~3,15 g/cm³) raffreddandosi e ispessendosi raggiunge <strong>~3,25–3,35 g/cm³</strong> (superando la densità dell'astenosfera, anche per metamorfismo in eclogite), diventando gravitatamente instabile e sprofondando in subduzione.</p>
                 </div>
 
                 <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="font-bold text-sky-300 mb-1">2. Origine del magma per disidratazione</div>
-                    <p>Il magma degli archi vulcanici non nasce dalla fusione completa della placca che scende: man mano che la crosta oceanica sprofonda, il calore e la pressione liberano <strong>acqua e fluidi</strong> dai minerali idrati. Questi fluidi risalgono nel cuneo di mantello sovrastante abbassandone il punto di fusione.</p>
+                    <p>Il magma degli archi vulcanici non nasce dalla fusione completa della placca che scende: man mano che la crosta oceanica sprofonda, il calore e la pressione liberano <strong>acqua e fluidi</strong> dai minerali idrati. Questi fluidi risalgono nel cuneo di mantello sovrastante abbassandone il punto di fusione (fusione parziale per idratazione).</p>
                 </div>
 
                 <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800">
                     <div class="font-bold text-emerald-300 mb-1">3. Scala verticale e tempi geologici</div>
-                    <p>Le catene montuose (es. Ande e Himalaya) e le fosse oceaniche (es. Fossa delle Marianne, ~11 km) sono rappresentate con <strong>esagerazione verticale</strong> per rendere chiari i rapporti tra spessore della crosta, radici isostatiche e piano sismico di Wadati-Benioff.</p>
+                    <p>Le catene montuose (es. Ande e Himalaya) e le fosse oceaniche (es. Fossa delle Marianne, ~11 km) sono rappresentate con <strong>esagerazione verticale</strong> per rendere chiari i rapporti tra crosta, discontinuità di Moho, mantello litosferico e zona sismica di Wadati-Benioff.</p>
                 </div>
             </div>
 
@@ -110,14 +107,13 @@
         </div>
     </div>
 
-    <!-- COLONNA SINISTRA UNIFICATA: Controlli Dinamici + Scheda Didattica + Crediti -->
+    <!-- COLONNA SINISTRA UNIFICATA -->
     <div id="left-sidebar" class="fixed top-[106px] bottom-2.5 left-2.5 z-20 flex flex-col justify-between gap-2 w-[360px] max-w-[calc(100vw-1.25rem)] overflow-y-auto pr-0.5">
         
         <div class="flex flex-col gap-2">
-            <!-- PANNELLO 1: Avanzamento Convergenza & Controlli Densità (Scheda 1) -->
+            <!-- PANNELLO 1: Controlli -->
             <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
                 
-                <!-- Barra Avanzamento Temporale -->
                 <div>
                     <div class="flex justify-between items-center text-xs mb-1">
                         <span class="font-bold text-slate-200">Avanzamento convergenza:</span>
@@ -132,10 +128,10 @@
                     </div>
                 </div>
 
-                <!-- CONTROLLI SPECIFICI SCHEDA 1: DENSITÀ DELLE DUE PLACCHE -->
+                <!-- CONTROLLI SPECIFICI SCHEDA 1: DENSITÀ MEDIA DELLA LITOSFERA -->
                 <div id="density-controls-box" class="bg-slate-950/75 p-2.5 rounded-xl border border-slate-800 space-y-2">
                     <div class="flex items-center justify-between text-[11px]">
-                        <span class="font-bold text-amber-300">⚖️ Imposta Densità delle Placche</span>
+                        <span class="font-bold text-amber-300">⚖️ Densità Media Litosfera</span>
                         <span class="text-[10px] text-slate-400">Astenosfera: 3,30 g/cm³</span>
                     </div>
 
@@ -143,23 +139,23 @@
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
                             <span class="text-slate-200 font-semibold">Placca Sinistra (A):</span>
-                            <span id="dens-a-label" class="tabular-nums font-bold text-sky-300">3,05 g/cm³ (Alta densità)</span>
+                            <span id="dens-a-label" class="tabular-nums font-bold text-sky-300">3,30 g/cm³ (Alta densità)</span>
                         </div>
-                        <input type="range" id="slider-dens-a" min="2.65" max="3.15" step="0.05" value="3.05" class="w-full cursor-pointer h-1.5">
+                        <input type="range" id="slider-dens-a" min="2.80" max="3.35" step="0.05" value="3.30" class="w-full cursor-pointer h-1.5">
                     </div>
 
                     <!-- Placca Destra (B) -->
                     <div>
                         <div class="flex justify-between text-[11px] mb-0.5">
                             <span class="text-slate-200 font-semibold">Placca Destra (B):</span>
-                            <span id="dens-b-label" class="tabular-nums font-bold text-amber-300">2,70 g/cm³ (Bassa densità)</span>
+                            <span id="dens-b-label" class="tabular-nums font-bold text-amber-300">2,85 g/cm³ (Bassa densità)</span>
                         </div>
-                        <input type="range" id="slider-dens-b" min="2.65" max="3.15" step="0.05" value="2.70" class="w-full cursor-pointer h-1.5">
+                        <input type="range" id="slider-dens-b" min="2.80" max="3.35" step="0.05" value="2.85" class="w-full cursor-pointer h-1.5">
                     </div>
 
                     <!-- Esito Fisico Calcolato in Tempo Reale -->
                     <div id="density-verdict" class="text-[10.5px] font-semibold px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-200 border border-sky-400/30 text-center">
-                        Placca A più densa (3,05 &gt; 2,70) → Placca A scende in subduzione!
+                        Placca A più densa (3,30 &gt; 2,85) → Placca A scende in subduzione!
                     </div>
                 </div>
 
@@ -184,7 +180,7 @@
                 </div>
             </div>
 
-            <!-- PANNELLO 2: Scheda Didattica Dinamica dello Scenario Selezionato -->
+            <!-- PANNELLO 2: Scheda Didattica Dinamica -->
             <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl text-slate-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <span id="scenario-title" class="text-xs font-extrabold text-amber-300">
@@ -196,47 +192,42 @@
                 </div>
 
                 <p id="scenario-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Regola la densità delle due placche: la placca con <strong>densità maggiore</strong> (più pesante) scivola in subduzione sotto quella meno densa. Se entrambe hanno bassa densità (&lt; 2,82 g/cm³), galleggiano sull'astenosfera e si accartocciano.
+                    Regola la densità litosferica delle due placche: quando una placca è sufficientemente densa (&ge; 3,15 g/cm³) e supera l'altra, scende in subduzione. Se entrambe sono leggere (&lt; 3,05 g/cm³) o hanno pari densità, si accartocciano.
                 </p>
 
-                <!-- Box Strutture Geologiche Tipiche -->
                 <div class="grid grid-cols-2 gap-1.5 pt-1 text-[10px]">
                     <div class="bg-slate-950/75 p-2 rounded-xl border border-slate-800">
                         <div class="text-slate-400 uppercase font-semibold">Morfologia chiave</div>
-                        <div id="scenario-morph" class="text-sky-300 font-bold mt-0.5">Dipende dalle densità</div>
+                        <div id="scenario-morph" class="text-sky-300 font-bold mt-0.5">Subduzione o Accartocciamento</div>
                     </div>
                     <div class="bg-slate-950/75 p-2 rounded-xl border border-slate-800">
                         <div class="text-slate-400 uppercase font-semibold">Attività sismica</div>
-                        <div id="scenario-quake" class="text-rose-300 font-bold mt-0.5">Benioff o Crostale</div>
+                        <div id="scenario-quake" class="text-rose-300 font-bold mt-0.5">Wadati-Benioff o Crostale</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Crediti Didattici -->
         <div class="pointer-events-none bg-slate-900/80 backdrop-blur-md border border-slate-700/60 px-3 py-1 rounded-full text-[10.5px] text-slate-300 shadow-lg w-fit shrink-0">
             Progetto didattico di <strong class="text-slate-100">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
         </div>
     </div>
 
     <script>
-        // --- 1. CONFIGURAZIONE CANVAS PRINCIPALE ---
         const canvas = document.getElementById('convCanvas');
         const ctx = canvas.getContext('2d');
 
         let width = window.innerWidth;
         let height = window.innerHeight;
 
-        // Stato della simulazione
-        let currentTab = 'density'; // 'density' | 'oc-cont' | 'oc-oc' | 'cont-cont'
+        let currentTab = 'density';
         let isPlaying = true;
-        let progress = 0;           // 0..100 avanzamento convergenza
+        let progress = 0;
 
-        // Densità personalizzabili nella Scheda 1 (g/cm³)
-        let densityA = 3.05;
-        let densityB = 2.70;
+        // Densità medie litosferiche (g/cm³)
+        let densityA = 3.30;
+        let densityB = 2.85;
 
-        // Particelle di magma / fluidi in risalita dal piano di subduzione
         let magmaBlobs = [];
         for (let i = 0; i < 36; i++) {
             magmaBlobs.push({
@@ -247,7 +238,6 @@
             });
         }
 
-        // Pennacchi di fumo / lapilli vulcanici sopra i coni attivi
         let ashParticles = [];
         for (let i = 0; i < 40; i++) {
             ashParticles.push({
@@ -263,28 +253,28 @@
             'density': {
                 title: '1. Laboratorio Densità e Subduzione',
                 example: 'Modello fisico',
-                desc: 'Regola la densità delle due placche: la placca con <strong>densità maggiore</strong> (più pesante) scivola in subduzione sotto quella meno densa. Se entrambe hanno bassa densità (< 2,82 g/cm³), galleggiano sull\'astenosfera e si accartocciano.',
+                desc: 'Regola la densità litosferica delle due placche: quando una placca è sufficientemente densa (&ge; 3,15 g/cm³) e supera l\'altra, scende in subduzione. Se entrambe sono leggere (&lt; 3,05 g/cm³) o hanno pari densità, si accartocciano.',
                 morph: 'Subduzione o Accartocciamento',
-                quake: 'Ipocentri lungo la faglia'
+                quake: 'Wadati-Benioff o Crostale'
             },
             'oc-cont': {
                 title: '2. Convergenza Oceanica vs Continentale',
                 example: 'Es. Ande / Nazca-Sudamerica',
-                desc: 'La placca oceanica (più densa, ~3,05 g/cm³) sprofonda sotto il margine continentale (~2,70 g/cm³). Si forma una <strong>fossa oceanica</strong> e la disidratazione della placca genera magma che alimenta un <strong>arco vulcanico continentale</strong>.',
+                desc: 'La litosfera oceanica (più densa, ~3,28 g/cm³) sprofonda sotto il margine continentale (~2,85 g/cm³). Si forma una <strong>fossa oceanica</strong> e la disidratazione della crosta subdotta induce fusione parziale nel mantello sovrastante, alimentando un <strong>arco vulcanico continentale</strong>.',
                 morph: 'Fossa + Arco Vulcanico',
-                quake: 'Piano di Wadati-Benioff'
+                quake: 'Zona di Wadati-Benioff'
             },
             'oc-oc': {
                 title: '3. Convergenza Oceanica vs Oceanica',
                 example: 'Es. Isole Marianne / Giappone',
-                desc: 'Tra due placche oceaniche, quella <strong>più antica e fredda</strong> (più densa) scivola sotto quella più giovane. Si scava una profonda <strong>fossa abissale</strong> e il magma risale costruendo un <strong>arco insulare vulcanico</strong> che emerge dal mare.',
+                desc: 'Tra due placche oceaniche, quella <strong>più antica e fredda</strong> (~3,32 g/cm³) scivola sotto quella più giovane e calda (~3,15 g/cm³). Si scava una profonda <strong>fossa abissale</strong> e il magma risale costruendo un <strong>arco insulare vulcanico</strong>.',
                 morph: 'Fossa Abissale + Arco Insulare',
-                quake: 'Sismi prof. fino a 700 km'
+                quake: 'Sismi prof. fino a ~700 km'
             },
             'cont-cont': {
                 title: '4. Collisione Continentale',
                 example: 'Es. Himalaya / Alpi',
-                desc: 'Dopo la chiusura di un antico oceano, due masse continentali (entrambe poco dense, ~2,70 g/cm³) entrano in collisione. Nessuna delle due subduce: la crosta si piega e si raddoppia sollevando una grande <strong>catena montuosa</strong>.',
+                desc: 'Dopo la chiusura di un antico oceano, due litosfere continentali (entrambe poco dense, ~2,85 g/cm³) entrano in collisione. Nessuna delle due subduce in profondità: la crosta si piega e si raddoppia sollevando una grande <strong>catena montuosa</strong> con profonde radici crostali.',
                 morph: 'Catena Montuosa + Radici',
                 quake: 'Forti sismi crostali'
             }
@@ -305,44 +295,47 @@
             }
         }
 
-        // --- 2. DETERMINAZIONE DEL REGIME FISICO IN BASE ALLA SCHEDA / DENSITÀ ---
         function getActivePhysics() {
             if (currentTab === 'oc-cont') {
                 return {
                     mode: 'oc-cont',
                     subductingSide: 'left',
-                    densLeft: 3.05,
-                    densRight: 2.70
+                    densLeft: 3.28,
+                    densRight: 2.85
                 };
             }
             if (currentTab === 'oc-oc') {
                 return {
                     mode: 'oc-oc',
                     subductingSide: 'left',
-                    densLeft: 3.12,
-                    densRight: 2.95
+                    densLeft: 3.32,
+                    densRight: 3.15
                 };
             }
             if (currentTab === 'cont-cont') {
                 return {
                     mode: 'cont-cont',
                     subductingSide: 'none',
-                    densLeft: 2.70,
-                    densRight: 2.70
+                    densLeft: 2.85,
+                    densRight: 2.85
                 };
             }
 
-            // Scheda 1: Laboratorio Densità
-            if (densityA < 2.82 && densityB < 2.82) {
+            // Scheda 1: Laboratorio Densità (risolve anche parità di densità e soglia di galleggiabilità)
+            const equalDensity = Math.abs(densityA - densityB) < 0.01;
+            const bothTooLight = densityA < 3.05 && densityB < 3.05;
+
+            if (equalDensity || bothTooLight) {
                 return {
                     mode: 'collision',
+                    reason: equalDensity ? 'equal' : 'light',
                     subductingSide: 'none',
                     densLeft: densityA,
                     densRight: densityB
                 };
             }
 
-            const subductingSide = densityA >= densityB ? 'left' : 'right';
+            const subductingSide = densityA > densityB ? 'left' : 'right';
             return {
                 mode: 'subduction',
                 subductingSide,
@@ -351,7 +344,6 @@
             };
         }
 
-        // --- 3. LAYOUT GEOMETRICO ---
         function getSceneLayout() {
             const leftMargin = width > 760 ? 378 : 16;
             const availW = Math.max(300, width - leftMargin - 20);
@@ -361,23 +353,14 @@
             const asthenoTopY = seaLevelY + 26;
             const bottomY = height - 10;
 
-            return {
-                leftMargin,
-                availW,
-                cx,
-                seaLevelY,
-                asthenoTopY,
-                bottomY
-            };
+            return { leftMargin, availW, cx, seaLevelY, asthenoTopY, bottomY };
         }
 
-        // --- 4. DISEGNO DELLA SEZIONE GEOLOGICA ---
         function drawMainScene(dt) {
             const layout = getSceneLayout();
             const phys = getActivePhysics();
-            const p = progress / 100; // 0..1
+            const p = progress / 100;
 
-            // 1. Sfondo cielo / spazio scuro (azzurro cielo nella Scheda 1)
             if (currentTab === 'density') {
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, layout.seaLevelY + 20);
                 skyGrad.addColorStop(0, '#0284c7');
@@ -389,7 +372,6 @@
                 ctx.fillStyle = '#050a18';
                 ctx.fillRect(0, 0, width, height);
 
-                // 2. Acqua dell'oceano (SOLO nelle schede 2 e 3 con crosta oceanica, non nella collisione continentale)
                 if (phys.mode !== 'cont-cont') {
                     const oceanGrad = ctx.createLinearGradient(0, layout.seaLevelY, 0, layout.asthenoTopY + 8);
                     oceanGrad.addColorStop(0, '#0284c7');
@@ -398,7 +380,6 @@
                     ctx.fillStyle = oceanGrad;
                     ctx.fillRect(0, layout.seaLevelY, width, (layout.asthenoTopY + 8) - layout.seaLevelY);
 
-                    // Onde superficie marina
                     ctx.save();
                     ctx.beginPath();
                     ctx.moveTo(0, layout.seaLevelY);
@@ -413,7 +394,6 @@
                 }
             }
 
-            // 3. Astenosfera (Mantello superiore caldo) dal fondale / base placche fino in fondo allo schermo
             const mantleTopY = currentTab === 'density' ? (layout.seaLevelY + 18) : layout.asthenoTopY;
             const mantleGrad = ctx.createLinearGradient(0, mantleTopY, 0, layout.bottomY);
             mantleGrad.addColorStop(0, '#dc2626');
@@ -423,7 +403,6 @@
             ctx.fillStyle = mantleGrad;
             ctx.fillRect(0, mantleTopY, width, layout.bottomY - mantleTopY + 20);
 
-            // 4. Disegno specifico in base al regime
             if (currentTab === 'density') {
                 drawDensityLabScene(phys, layout, p);
             } else if (phys.mode === 'cont-cont') {
@@ -432,13 +411,12 @@
                 drawSubductionScene(phys, layout, p, dt);
             }
 
-            // 5. Etichette Strati di Fondo
             if (document.getElementById('chk-labels').checked) {
                 ctx.save();
                 ctx.font = 'bold 10.5px Inter, sans-serif';
                 ctx.fillStyle = 'rgba(254, 202, 202, 0.85)';
                 ctx.textAlign = 'right';
-                ctx.fillText('ASTENOSFERA (Mantello superiore, ~3,30 g/cm³)', width - 18, layout.bottomY - 10);
+                ctx.fillText('ASTENOSFERA (Mantello superiore duttile, ~3,30 g/cm³)', width - 18, layout.bottomY - 10);
 
                 if (currentTab !== 'density' && phys.mode !== 'cont-cont') {
                     ctx.fillStyle = '#bae6fd';
@@ -449,7 +427,7 @@
         }
 
         // =========================================================================
-        // SCENARIO SCHEDA 1: LABORATORIO DENSITÀ (Due placche generiche con lo stesso profilo)
+        // SCENARIO SCHEDA 1: LABORATORIO DENSITÀ
         // =========================================================================
         function drawDensityLabScene(phys, layout, p) {
             const cx = layout.cx;
@@ -457,7 +435,6 @@
             const showVectors = document.getElementById('chk-vectors').checked;
             const showQuakes = document.getElementById('chk-quakes').checked;
 
-            // Entrambe le placche partono alla stessa quota, con lo stesso spessore e lo stesso profilo a cuneo
             const plateTopY = layout.seaLevelY - 4;
             const plateThick = 46;
             const tipBevel = 26;
@@ -471,7 +448,7 @@
             const leftSubducts = !isCollision && phys.subductingSide === 'left';
 
             function getPlateFill(dens) {
-                const norm = (dens - 2.65) / (3.15 - 2.65);
+                const norm = (dens - 2.80) / (3.35 - 2.80);
                 const topShade = Math.round(145 - norm * 65);
                 const botShade = Math.round(95 - norm * 50);
                 const grad = ctx.createLinearGradient(0, plateTopY - 40, 0, plateTopY + plateThick + 120);
@@ -480,7 +457,6 @@
                 return grad;
             }
 
-            // Funzione unica che disegna il profilo identico di ciascuna placca (dir = +1 sinistra, -1 destra)
             function drawSymmetricPlate(dir, dens, opts) {
                 const startX = dir === 1 ? -20 : width + 20;
                 const tipX = opts.tipX;
@@ -496,7 +472,6 @@
                 ctx.lineTo(hingeX - dir * 55, plateTopY);
 
                 if (foldH > 0) {
-                    // Profilo simmetrico piegato in caso di accartocciamento
                     ctx.lineTo(hingeX - dir * 24, plateTopY - foldH * 0.45);
                     ctx.lineTo(hingeX, plateTopY - foldH * 0.22);
                     ctx.lineTo(tipX - dir * 18, tipY - foldH * 0.85);
@@ -505,7 +480,6 @@
                     ctx.lineTo(hingeX - dir * 10, plateTopY + plateThick + foldRoot * 0.52);
                     ctx.lineTo(hingeX - dir * 60, plateTopY + plateThick);
                 } else {
-                    // Profilo rettilineo / inclinato con identico cuneo frontale
                     ctx.quadraticCurveTo(hingeX, plateTopY, tipX - dir * tipBevel, tipY - bendY * 0.15);
                     ctx.lineTo(tipX, tipY);
                     ctx.lineTo(tipX - dir * tipBevel, tipY + plateThick);
@@ -523,7 +497,6 @@
             }
 
             if (isCollision) {
-                // --- ACCARTOCCIAMENTO SIMMETRICO ---
                 const foldH = interactT * 56;
                 const foldRoot = interactT * 50;
                 const overlap = interactT * 20;
@@ -583,14 +556,14 @@
                 }
 
             } else {
-                // --- SUBDUZIONE (Una scende, l'altra sale mantenendo lo stesso profilo) ---
+                // --- SUBDUZIONE: La placca meno densa resta in equilibrio isostatico (non si solleva nel vuoto) ---
                 const dir = leftSubducts ? 1 : -1;
                 const subDens = leftSubducts ? densityA : densityB;
                 const overDens = leftSubducts ? densityB : densityA;
 
                 const subAngle = 0.56;
                 const slideDist = interactT * 195;
-                const uplift = interactT * 24;
+                const slightBulge = interactT * 4; // lievissimo inarcamento del margine frontale
 
                 const hingeSubX = cx - dir * (currentGap * 0.5 + 16);
                 const subTipX = hingeSubX + dir * (24 + Math.cos(subAngle) * slideDist);
@@ -598,9 +571,8 @@
 
                 const hingeOverX = cx + dir * (currentGap * 0.5 + 24);
                 const overTipX = cx + dir * (currentGap * 0.5 - 10) - dir * (interactT * 22);
-                const overTipY = plateTopY - uplift;
+                const overTipY = plateTopY - slightBulge;
 
-                // Disegna prima quella che scende, poi quella che sale sopra
                 drawSymmetricPlate(dir, subDens, {
                     hingeX: hingeSubX,
                     tipX: subTipX,
@@ -614,7 +586,7 @@
                     hingeX: hingeOverX,
                     tipX: overTipX,
                     tipY: overTipY,
-                    bendY: -uplift,
+                    bendY: -slightBulge,
                     foldH: 0,
                     foldRoot: 0
                 });
@@ -652,7 +624,7 @@
                     ctx.textAlign = 'center';
 
                     ctx.fillStyle = '#0f172a';
-                    ctx.fillText('Placca meno densa (sale)', overTipX + dir * 75, overTipY - 14);
+                    ctx.fillText('Placca meno densa (galleggia sopra)', overTipX + dir * 85, overTipY - 14);
 
                     ctx.fillStyle = '#fef08a';
                     ctx.fillText('Placca più densa (scende in subduzione)', subTipX - dir * 35, subTipY + plateThick + 18);
@@ -662,7 +634,7 @@
         }
 
         // =========================================================================
-        // SCENARIO SUBDUZIONE (Schede 2 e 3: Oceanica-Continentale e Oceanica-Oceanica)
+        // SCENARIO SUBDUZIONE (Schede 2 e 3)
         // =========================================================================
         function drawSubductionScene(phys, layout, p, dt) {
             const leftSubducts = phys.subductingSide === 'left';
@@ -681,7 +653,7 @@
             const slideDist = p * maxSlide;
             const trenchDepth = 16 + p * 22;
 
-            // --- 0. ACQUA DELL'OCEANO DENTRO LA FOSSA OCEANICA (segue esatti profili delle due placche) ---
+            // --- 0. ACQUA DELL'OCEANO DENTRO LA FOSSA OCEANICA ---
             ctx.save();
             ctx.beginPath();
             const waterTopY = layout.asthenoTopY - 2;
@@ -730,6 +702,18 @@
             ctx.fill();
             ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
             ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Discontinuità di Moho nella placca oceanica (separa sottile crosta basaltica da mantello litosferico)
+            ctx.beginPath();
+            const crustH = 8;
+            ctx.moveTo(startSubX, subTopY + crustH);
+            ctx.lineTo(hingeX, subTopY + crustH);
+            ctx.quadraticCurveTo(trenchX - dir * 10, subTopY + trenchDepth * 0.65 + crustH, trenchX + dir * 6, subTopY + trenchDepth + crustH);
+            ctx.lineTo(tipX - dir * Math.sin(subAngle) * crustH, tipY + Math.cos(subAngle) * crustH);
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.38)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.1;
             ctx.stroke();
             ctx.restore();
 
@@ -785,6 +769,17 @@
             ctx.fill();
             ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
             ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Discontinuità di Moho nella placca sovrastante
+            const overCrustH = isOverCont ? 28 : 8;
+            ctx.beginPath();
+            ctx.moveTo(endOverX, overTopY + overCrustH);
+            ctx.lineTo(arcCenterX + dir * 65, overTopY + overCrustH);
+            ctx.quadraticCurveTo(arcCenterX, overTopY + overCrustH - upliftH * 0.5, overEdgeX + dir * 12, overTopY + overCrustH);
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.4)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.1;
             ctx.stroke();
             ctx.restore();
 
@@ -843,7 +838,7 @@
                 });
             }
 
-            // --- E. IPOCENTRI DEL PIANO DI WADATI-BENIOFF ---
+            // --- E. IPOCENTRI DELLA ZONA DI WADATI-BENIOFF ---
             if (document.getElementById('chk-quakes').checked && p > 0.08) {
                 ctx.save();
                 const numQuakes = 9;
@@ -868,22 +863,21 @@
                 ctx.restore();
             }
 
-            // --- F. FRECCE DI CONVERGENZA ED ETICHETTE BEN DISTANZIATE ---
+            // --- F. FRECCE DI CONVERGENZA ED ETICHETTE ---
             const showVectors = document.getElementById('chk-vectors').checked;
             const showLabels = document.getElementById('chk-labels').checked;
 
-            // Posiziona le frecce sempre in alto e lateralmente, lontano dalle etichette dei vulcani e della fossa
             const arcTitleY = Math.min(layout.seaLevelY - 48, highestConeTopY - 26);
             const arrowsY = Math.min(layout.seaLevelY - 82, arcTitleY - 26);
 
             if (showVectors) {
                 const leftLabel = leftSubducts
-                    ? `Placca Oceanica (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`
-                    : (isOverCont ? `Placca Continentale (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)` : `Placca Oceanica (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`);
+                    ? `Litosfera Oceanica (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`
+                    : (isOverCont ? `Litosfera Continentale (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)` : `Litosfera Oceanica (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`);
 
                 const rightLabel = !leftSubducts
-                    ? `Placca Oceanica (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`
-                    : (isOverCont ? `Placca Continentale (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)` : `Placca Oceanica (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`);
+                    ? `Litosfera Oceanica (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`
+                    : (isOverCont ? `Litosfera Continentale (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)` : `Litosfera Oceanica (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`);
 
                 drawArrow(trenchX - 245, arrowsY, trenchX - 130, arrowsY, '#38bdf8', leftLabel);
                 drawArrow(trenchX + 245, arrowsY, trenchX + 130, arrowsY, '#fb923c', rightLabel);
@@ -894,25 +888,27 @@
                 ctx.font = 'bold 10.5px Inter, sans-serif';
                 ctx.textAlign = 'center';
 
-                // Etichetta Fossa Oceanica centrata sopra la fossa e sotto il pelo dell'acqua
                 ctx.fillStyle = '#fef08a';
                 ctx.fillText('Fossa oceanica', trenchX, subTopY - 8);
 
-                // Etichetta Arco Vulcanico ben sopra i pennacchi dei coni
                 if (p > 0.35) {
                     ctx.fillStyle = '#fdba74';
                     const arcName = isOverCont ? 'Arco vulcanico continentale' : 'Arco insulare vulcanico';
                     ctx.fillText(arcName, arcCenterX, arcTitleY);
                 }
 
-                // Etichetta Piano di Benioff spostata dal lato opposto rispetto alla discesa per non incrociare la placca
                 if (p > 0.25) {
                     ctx.fillStyle = '#fda4af';
                     ctx.textAlign = leftSubducts ? 'right' : 'left';
                     const benioffX = trenchX + dir * 22;
                     const benioffY = subTopY + trenchDepth + 95;
-                    ctx.fillText('Piano di Benioff', benioffX, benioffY);
+                    ctx.fillText('Zona di Wadati-Benioff', benioffX, benioffY);
                 }
+
+                // Etichetta Moho / Litosfera sul lato sinistro
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+                ctx.textAlign = 'left';
+                ctx.fillText('Crosta + Mantello litosferico (Litosfera)', layout.leftMargin + 8, subTopY + subThick + 13);
                 ctx.restore();
             }
         }
@@ -979,6 +975,21 @@
             ctx.stroke();
             ctx.restore();
 
+            // Discontinuità di Moho nelle due placche continentali
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(-20, contTopY + 26);
+            ctx.lineTo(cx - 120, contTopY + 26);
+            ctx.lineTo(cx - 80, contTopY + 26 + rootDepth * 0.45);
+            ctx.moveTo(width + 20, contTopY + 26);
+            ctx.lineTo(cx + 120, contTopY + 26);
+            ctx.lineTo(cx + 85, contTopY + 26 + rootDepth * 0.45);
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.4)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
+
             // Ghiacciai sommitali
             if (p > 0.45) {
                 ctx.save();
@@ -1012,14 +1023,14 @@
                 ctx.restore();
             }
 
-            // 4. Frecce ed Etichette ben distanziate senza alcuna sovrapposizione
+            // 4. Frecce ed Etichette
             const peakTopY = contTopY - mountainH;
             const mountainLabelY = peakTopY - 14;
             const arrowsY = Math.min(layout.seaLevelY - 115, mountainLabelY - 26);
 
             if (document.getElementById('chk-vectors').checked) {
-                drawArrow(cx - 245, arrowsY, cx - 125, arrowsY, '#fbbf24', `Placca Continentale A (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`);
-                drawArrow(cx + 245, arrowsY, cx + 125, arrowsY, '#38bdf8', `Placca Continentale B (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`);
+                drawArrow(cx - 245, arrowsY, cx - 125, arrowsY, '#fbbf24', `Litosfera Continentale A (${phys.densLeft.toFixed(2).replace('.', ',')} g/cm³)`);
+                drawArrow(cx + 245, arrowsY, cx + 125, arrowsY, '#38bdf8', `Litosfera Continentale B (${phys.densRight.toFixed(2).replace('.', ',')} g/cm³)`);
             }
 
             if (document.getElementById('chk-labels').checked) {
@@ -1033,7 +1044,7 @@
                 }
                 if (p > 0.35) {
                     ctx.fillStyle = '#e2e8f0';
-                    ctx.fillText('Radice crostale (raddoppio spessore)', cx, contTopY + contThick + rootDepth + 16);
+                    ctx.fillText('Radice crostale (ispessimento isostatico)', cx, contTopY + contThick + rootDepth + 16);
                 }
                 ctx.restore();
             }
@@ -1083,18 +1094,20 @@
             const labelB = document.getElementById('dens-b-label');
             const verdict = document.getElementById('density-verdict');
 
-            const typeA = densityA < 2.82 ? 'Bassa densità' : 'Alta densità';
-            const typeB = densityB < 2.82 ? 'Bassa densità' : 'Alta densità';
+            const typeA = densityA < 3.05 ? 'Bassa densità' : 'Alta densità';
+            const typeB = densityB < 3.05 ? 'Bassa densità' : 'Alta densità';
 
             labelA.textContent = `${densityA.toFixed(2).replace('.', ',')} g/cm³ (${typeA})`;
             labelB.textContent = `${densityB.toFixed(2).replace('.', ',')} g/cm³ (${typeB})`;
 
             const phys = getActivePhysics();
             if (phys.mode === 'collision') {
-                verdict.textContent = 'Entrambe a bassa densità: nessuna scende → Accartocciamento!';
+                verdict.textContent = phys.reason === 'equal'
+                    ? 'Stessa densità: nessuna placca prevale sull\'altra → Accartocciamento!'
+                    : 'Entrambe a bassa densità (< 3,05): galleggiano → Accartocciamento!';
                 verdict.className = 'text-[10.5px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/35 text-center';
             } else if (phys.subductingSide === 'left') {
-                verdict.textContent = `Placca A più densa (${densityA.toFixed(2).replace('.', ',')} ≥ ${densityB.toFixed(2).replace('.', ',')}) → Placca A scende!`;
+                verdict.textContent = `Placca A più densa (${densityA.toFixed(2).replace('.', ',')} > ${densityB.toFixed(2).replace('.', ',')}) → Placca A scende!`;
                 verdict.className = 'text-[10.5px] font-semibold px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/35 text-center';
             } else {
                 verdict.textContent = `Placca B più densa (${densityB.toFixed(2).replace('.', ',')} > ${densityA.toFixed(2).replace('.', ',')}) → Placca B scende!`;
@@ -1132,7 +1145,6 @@
 
         function handleTabClick(tabKey) {
             if (currentTab === tabKey) {
-                // Clic sulla scheda già attiva -> alterna Play / Stop
                 if (!isPlaying && progress >= 99.5) {
                     progress = 0;
                     updateProgressUI();
@@ -1142,7 +1154,6 @@
                 return;
             }
 
-            // Cambio scheda -> attiva la nuova scheda, azzera e avvia il tempo
             currentTab = tabKey;
             progress = 0;
             isPlaying = true;
@@ -1192,7 +1203,6 @@
             updateProgressUI();
         });
 
-        // Finestra modale Semplificazioni Attuate
         const simplificationsModal = document.getElementById('simplifications-modal');
         document.getElementById('btn-simplifications').addEventListener('click', () => {
             simplificationsModal.classList.remove('hidden');
@@ -1208,7 +1218,6 @@
             if (e.target === simplificationsModal) closeModal();
         });
 
-        // --- 6. AVVIO E LOOP DI ANIMAZIONE ---
         resizeCanvas();
         updateDensityUI();
         updateProgressUI();
