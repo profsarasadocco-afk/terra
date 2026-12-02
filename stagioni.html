@@ -51,7 +51,7 @@
     <!-- Etichette 3D proiettate su schermo -->
     <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
-    <!-- BARRA SUPERIORE COMPATTA (Nessuno scroll necessario) -->
+    <!-- BARRA SUPERIORE COMPATTA -->
     <header class="fixed top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3.5 py-2 shadow-2xl">
         <!-- Titolo -->
         <div class="flex items-center gap-2.5">
@@ -60,22 +60,22 @@
             </div>
             <div>
                 <h1 class="text-sm sm:text-base font-extrabold text-amber-400 leading-none">Illuminazione e Stagioni</h1>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Asse terrestre verticale • Raggi solari da destra</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Asse terrestre verticale • Raggi solari paralleli da destra</p>
             </div>
         </div>
 
-        <!-- Pulsanti 4 Posizioni Chiave -->
+        <!-- Pulsanti 4 Posizioni Chiave (prospettiva boreale esplicitata) -->
         <div class="flex flex-wrap items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
-            <button data-deg="23.44" data-angle="1.5708" data-season="Solstizio d'Estate (21 Giugno)" class="preset-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
-                ☀️ Solstizio Estate
+            <button data-deg="23.44" data-angle="1.5708" data-season="Solstizio d'Estate (21 Giugno - Emisfero Boreale)" class="preset-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+                ☀️ Solstizio Estate (N)
             </button>
-            <button data-deg="0" data-angle="3.1416" data-season="Equinozio d'Autunno (23 Settembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <button data-deg="0" data-angle="3.1416" data-season="Equinozio d'Autunno (23 Settembre - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
                 🍂 Equin. Autunno
             </button>
-            <button data-deg="-23.44" data-angle="4.7124" data-season="Solstizio d'Inverno (21 Dicembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
-                ❄️ Solstizio Inverno
+            <button data-deg="-23.44" data-angle="4.7124" data-season="Solstizio d'Inverno (21 Dicembre - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                ❄️ Solstizio Inverno (N)
             </button>
-            <button data-deg="0" data-angle="0" data-season="Equinozio di Primavera (20 Marzo)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <button data-deg="0" data-angle="0" data-season="Equinozio di Primavera (20 Marzo - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
                 🌱 Equin. Primavera
             </button>
         </div>
@@ -91,11 +91,11 @@
         </div>
     </header>
 
-    <!-- COLONNA SINISTRA IMPILATA: Riquadro Orbita in alto + Controlli sotto (senza scroll) -->
+    <!-- COLONNA SINISTRA IMPILATA: Riquadro Orbita in alto + Controlli sotto -->
     <aside class="fixed top-[68px] bottom-2.5 left-2.5 z-20 flex flex-col justify-between gap-2 w-[360px] max-w-[calc(100vw-1.25rem)] pointer-events-none">
         
         <div class="flex flex-col gap-2 pointer-events-auto">
-            <!-- RIQUADRO POSIZIONE NELL'ORBITA (Spostato sopra il riquadro a sinistra) -->
+            <!-- RIQUADRO POSIZIONE NELL'ORBITA -->
             <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl text-slate-100">
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
@@ -109,28 +109,28 @@
                     <canvas id="orbitMiniCanvas" class="w-full h-full block"></canvas>
                 </div>
 
-                <!-- Spiegazione Perpendicolarità Raggi -->
-                <div class="flex items-start gap-2">
+                <!-- Spiegazione Perpendicolarità Raggi (altezza fissa per evitare salti del layout) -->
+                <div class="flex items-start gap-2 min-h-[68px]">
                     <span class="w-2.5 h-2.5 rounded-full bg-orange-500 mt-1 shrink-0 animate-pulse"></span>
                     <div>
                         <strong id="subsolar-title" class="block text-[13px] text-orange-300 leading-tight">Raggi a 90° sul Tropico del Cancro</strong>
                         <p id="subsolar-detail" class="text-xs text-slate-300 leading-snug mt-0.5">
-                            L'emisfero boreale è inclinato verso il Sole: il Circolo Polare Artico resta tutto illuminato (24h di dì).
+                            L'emisfero boreale è rivolto verso il Sole: la calotta polare artica (a nord del Circolo Polare, &ge;66,6° N) resta tutta illuminata (24h di dì).
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- RIQUADRO CONTROLLI: Declinazione + Punto P + Elementi Visibili -->
+            <!-- RIQUADRO CONTROLLI: Declinazione Solare + Punto P + Elementi Visibili -->
             <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 shadow-2xl space-y-2.5">
                 
                 <!-- 1. Declinazione Solare con Badge a Larghezza Fissa -->
                 <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
                     <div class="flex justify-between items-center gap-2 mb-1">
-                        <span class="text-[13px] font-semibold text-slate-200 whitespace-nowrap">Inclinazione Raggi (δ):</span>
+                        <span class="text-[13px] font-semibold text-slate-200 whitespace-nowrap">Declinazione Solare (δ):</span>
                         <span id="declination-badge" class="w-[72px] text-center shrink-0 tabular-nums text-[13px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+23,4°</span>
                     </div>
-                    <p id="season-desc" class="text-xs text-amber-200/95 mb-1.5 font-medium truncate">Solstizio d'Estate (21 Giugno)</p>
+                    <p id="season-desc" class="text-xs text-amber-200/95 mb-1.5 font-medium truncate min-h-[16px]">Solstizio d'Estate (21 Giugno - Emisfero Boreale)</p>
                     <input type="range" id="declination-slider" min="-23.44" max="23.44" step="0.02" value="23.44" class="w-full cursor-pointer h-1.5 block">
                     <div class="flex justify-between text-[11px] text-slate-400 mt-1">
                         <span>-23,4° (Dic)</span>
@@ -154,7 +154,7 @@
                             <span id="obs-anim-icon">▶</span> <span id="obs-anim-text">Muovi P</span>
                         </button>
                         <div class="text-xs text-right truncate">
-                            <span class="text-slate-400">Durata dì: </span>
+                            <span class="text-slate-400">Durata dì (astron.): </span>
                             <strong id="daylight-duration" class="text-amber-300 tabular-nums">15h 26m</strong>
                         </div>
                     </div>
@@ -640,7 +640,7 @@
             oCtx.lineWidth = 1;
             oCtx.stroke();
 
-            // Asse terrestre inclinato di 23,4° SEMPRE PARALLELO A SE STESSO (verso destra)
+            // Asse terrestre inclinato di 23,4° SEMPRE PARALLELO A SE STESSO
             const tiltRad = THREE.MathUtils.degToRad(23.44);
             const axisLen = 13.5;
             const axX = Math.sin(tiltRad) * axisLen;
@@ -653,7 +653,7 @@
             oCtx.lineWidth = 1.8;
             oCtx.stroke();
 
-            // Puntino Polo Nord (estremità superiore dell'asse)
+            // Puntino Polo Nord
             oCtx.beginPath();
             oCtx.arc(ex + axX, ey + axY, 2, 0, Math.PI * 2);
             oCtx.fillStyle = '#ffffff';
@@ -665,7 +665,7 @@
         let currentDeclinationRad = THREE.MathUtils.degToRad(currentDeclinationDeg);
         let isRotating = true;
         let isRevolving = false;
-        let orbitalAngle = Math.PI / 2; // PI/2 = Solstizio d'Estate (21 Giugno)
+        let orbitalAngle = Math.PI / 2;
 
         const declSlider = document.getElementById('declination-slider');
         const declBadge = document.getElementById('declination-badge');
@@ -689,8 +689,8 @@
             if (customSeasonText) {
                 seasonDesc.textContent = customSeasonText;
             } else {
-                if (deg > 22.5) seasonDesc.textContent = "Solstizio d'Estate (21 Giugno)";
-                else if (deg < -22.5) seasonDesc.textContent = "Solstizio d'Inverno (21 Dicembre)";
+                if (deg > 22.5) seasonDesc.textContent = "Solstizio d'Estate (21 Giugno - Emisfero Boreale)";
+                else if (deg < -22.5) seasonDesc.textContent = "Solstizio d'Inverno (21 Dicembre - Emisfero Boreale)";
                 else if (Math.abs(deg) < 0.8) seasonDesc.textContent = "Equinozio (Primavera / Autunno)";
                 else if (deg > 0) seasonDesc.textContent = "Semestre Estivo Boreale (Primavera/Estate)";
                 else seasonDesc.textContent = "Semestre Invernale Boreale (Autunno/Inverno)";
@@ -698,17 +698,17 @@
 
             if (deg > 22.8) {
                 subsolarTitle.textContent = "Raggi a 90° sul Tropico del Cancro";
-                subsolarDetail.textContent = "L'emisfero boreale è rivolto verso il Sole: il Circolo Polare Artico resta tutto illuminato (24h di dì).";
+                subsolarDetail.textContent = "L'emisfero boreale è rivolto verso il Sole: la calotta polare artica (a nord del Circolo Polare, ≥66,6° N) resta tutta illuminata (24h di dì).";
             } else if (deg < -22.8) {
                 subsolarTitle.textContent = "Raggi a 90° sul Tropico del Capricorno";
-                subsolarDetail.textContent = "L'emisfero australe è rivolto verso il Sole: il Circolo Polare Artico è tutto nell'ombra (notte polare).";
+                subsolarDetail.textContent = "L'emisfero australe è rivolto verso il Sole: la calotta polare artica (≥66,6° N) resta tutta nell'ombra (24h di notte astronomica).";
             } else if (Math.abs(deg) < 0.6) {
                 subsolarTitle.textContent = "Raggi a 90° sull'Equatore (0°)";
-                subsolarDetail.textContent = "Il Circolo di Illuminazione passa per entrambi i Poli: 12 ore di dì e 12 ore di notte su tutta la Terra.";
+                subsolarDetail.textContent = "Il Circolo di Illuminazione passa per entrambi i Poli: 12 ore di dì e 12 ore di notte astronomica su tutta la Terra.";
             } else {
                 const hem = deg > 0 ? 'Nord' : 'Sud';
                 subsolarTitle.textContent = `Raggi a 90° a ${Math.abs(deg).toFixed(1).replace('.', ',')}° ${hem}`;
-                subsolarDetail.textContent = "Durante il moto di rivoluzione attorno al Sole, il punto subsolare si sposta tra i due Tropici.";
+                subsolarDetail.textContent = "Durante il moto di rivoluzione attorno al Sole, il punto subsolare (zenit) migra tra i due Tropici.";
             }
 
             updateDaylightDuration();
@@ -860,7 +860,7 @@
         }
 
         // --- 12. LOOP PRINCIPALE ---
-        setSolarDeclination(23.44, "Solstizio d'Estate (21 Giugno)");
+        setSolarDeclination(23.44, "Solstizio d'Estate (21 Giugno - Emisfero Boreale)");
         updateObserverPosition(45);
 
         function animate() {
