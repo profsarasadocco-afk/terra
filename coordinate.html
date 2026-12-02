@@ -9,8 +9,10 @@
             margin: 0;
             overflow: hidden;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f9;
-            color: #1e293b;
+            background-color: #050a18;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
         }
         #canvas-container {
             width: 100vw;
@@ -21,18 +23,21 @@
             position: absolute;
             top: 20px;
             left: 20px;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
             width: 340px;
-            border: 1px solid #e2e8f0;
+            max-width: calc(100vw - 40px);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            z-index: 10;
         }
         h2 {
-            margin: 0 0 12px 0;
+            margin: 0 0 14px 0;
             font-size: 18px;
-            color: #0f172a;
+            color: #38bdf8;
+            letter-spacing: -0.01em;
         }
         .control-group {
             margin-bottom: 14px;
@@ -43,10 +48,12 @@
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 6px;
+            color: #e2e8f0;
         }
         input[type="range"] {
             width: 100%;
             cursor: pointer;
+            accent-color: #38bdf8;
         }
         .btn-group {
             display: flex;
@@ -56,45 +63,74 @@
         }
         button {
             padding: 10px 12px;
-            border: none;
+            border: 1px solid #334155;
             border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
-            background-color: #e2e8f0;
-            color: #334155;
+            background-color: #1e293b;
+            color: #cbd5e1;
         }
         button:hover {
-            background-color: #cbd5e1;
+            background-color: #334155;
+            color: #f8fafc;
         }
         button.active {
             background-color: #0284c7;
-            color: white;
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(2, 132, 199, 0.45);
         }
         .legend {
             margin-top: 14px;
             padding-top: 12px;
-            border-top: 1px solid #e2e8f0;
-            font-size: 12px;
-            line-height: 1.5;
+            border-top: 1px solid #334155;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+        .legend strong {
+            color: #f8fafc;
         }
         .dot {
             display: inline-block;
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            margin-right: 6px;
+            margin-right: 7px;
+            vertical-align: middle;
         }
         .hint {
             position: absolute;
             bottom: 15px;
             right: 20px;
             font-size: 12px;
-            color: #64748b;
-            background: rgba(255,255,255,0.85);
-            padding: 6px 12px;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            padding: 6px 14px;
             border-radius: 20px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .credits {
+            position: fixed;
+            bottom: 15px;
+            left: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            padding: 6px 14px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @media (max-width: 768px) {
+            .hint { display: none; }
+            .credits { bottom: 10px; left: 10px; font-size: 11px; padding: 5px 10px; }
+            #controls { top: 10px; left: 10px; padding: 14px; }
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -108,16 +144,15 @@
     <div class="control-group">
         <label>
             <span>Latitudine (φ):</span>
-            <span id="lat-val" style="color: #d97706;">45° N</span>
+            <span id="lat-val" style="color: #facc15;">45° N</span>
         </label>
-        <!-- step="0.1" aggiunto per permettere il movimento fluido dell'animazione -->
         <input type="range" id="lat-slider" min="-80" max="80" step="0.1" value="45">
     </div>
 
     <div class="control-group">
         <label>
             <span>Longitudine (λ):</span>
-            <span id="lon-val" style="color: #059669;">50° E</span>
+            <span id="lon-val" style="color: #34d399;">50° E</span>
         </label>
         <input type="range" id="lon-slider" min="-175" max="175" step="0.1" value="50">
     </div>
@@ -129,23 +164,28 @@
     </div>
 
     <div class="legend">
-        <div><span class="dot" style="background:#dc2626;"></span><strong>Punto P</strong> sulla superficie terrestre</div>
-        <div><span class="dot" style="background:#eab308;"></span><strong>Latitudine:</strong> vertice al <u>centro della Terra</u></div>
-        <div><span class="dot" style="background:#10b981;"></span><strong>Longitudine:</strong> vertice sull'<u>asse di rotazione</u> (centro del parallelo)</div>
+        <div><span class="dot" style="background:#f43f5e;"></span><strong>Punto P</strong> sulla superficie terrestre</div>
+        <div><span class="dot" style="background:#facc15;"></span><strong>Latitudine:</strong> vertice al <u>centro della Terra</u></div>
+        <div><span class="dot" style="background:#34d399;"></span><strong>Longitudine:</strong> vertice sull'<u>asse di rotazione</u> (centro del parallelo)</div>
     </div>
 </div>
 
 <div class="hint">Trascina con il mouse per ruotare • Rotellina per zoom</div>
 <div id="canvas-container"></div>
 
+<div class="credits">
+    Progetto didattico di <strong style="color: #f8fafc;">Sara Sadocco</strong> • Sviluppo interattivo con Gemini
+</div>
+
 <script>
     // --- INIZIALIZZAZIONE SCENA ---
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf4f7f9);
+    scene.background = new THREE.Color(0x050a18);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(10, 6.5, 13.5);
+    // Arretriamo leggermente la camera per rendere il globo un po' più compatto e lasciare respiro attorno
+    camera.position.set(11.5, 7.5, 15.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -156,21 +196,42 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
 
+    // Centra il globo nello spazio libero a destra del pannello di controllo (340px + 20px margine)
+    // mantenendo il centro di rotazione esattamente sull'origine (0, 0, 0)
+    function updateCameraViewport() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+
+        if (w > 760) {
+            const panelOffsetPx = 360; // Larghezza pannello (340px) + margine sinistro (20px)
+            // Spostando l'offset della vista a sinistra (-panelOffsetPx / 2), l'origine (0,0,0)
+            // viene proiettata al centro dell'area libera a destra del pannello
+            camera.setViewOffset(w, h, -panelOffsetPx / 2, 0, w, h);
+        } else {
+            camera.clearViewOffset();
+        }
+        camera.updateProjectionMatrix();
+    }
+    updateCameraViewport();
+
     // --- LUCI ---
-    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xbae6fd, 0.65);
     dirLight.position.set(10, 20, 15);
     scene.add(dirLight);
 
     const R = 5; // Raggio terrestre
 
-    // --- SFERA SEMITRASPARENTE ---
+    // --- SFERA SEMITRASPARENTE AD ALTO CONTRASTO ---
     const earthSphere = new THREE.Mesh(
         new THREE.SphereGeometry(R, 64, 64),
         new THREE.MeshPhongMaterial({
-            color: 0xbae6fd,
+            color: 0x0ea5e9,
+            emissive: 0x0369a1,
+            emissiveIntensity: 0.25,
             transparent: true,
-            opacity: 0.32,
+            opacity: 0.24,
             depthWrite: false,
             side: THREE.DoubleSide
         })
@@ -184,7 +245,7 @@
     ]);
     const axisLine = new THREE.Line(
         axisGeo,
-        new THREE.LineDashedMaterial({ color: 0x334155, dashSize: 0.2, gapSize: 0.15 })
+        new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.22, gapSize: 0.14 })
     );
     axisLine.computeLineDistances();
     scene.add(axisLine);
@@ -192,6 +253,16 @@
     // --- RETICOLATO GEOGRAFICO ---
     const gridGroup = new THREE.Group();
     scene.add(gridGroup);
+
+    // Helper per creare tubi 3D spessi (supera il limite WebGL di 1px delle linee standard)
+    function createThickTube(points, radius, color, emissiveColor = null, closed = false) {
+        if (points.length < 2) return new THREE.Mesh();
+        const curve = new THREE.CatmullRomCurve3(points, closed);
+        const tubularSegments = Math.max(24, points.length * 2);
+        const geo = new THREE.TubeGeometry(curve, tubularSegments, radius, 8, closed);
+        const mat = new THREE.MeshBasicMaterial({ color: color });
+        return new THREE.Mesh(geo, mat);
+    }
 
     function createCirclePoints(radius, segments, isHorizontal, valueRad) {
         const points = [];
@@ -214,42 +285,54 @@
         return points;
     }
 
-    // Paralleli ogni 15°
+    // Paralleli ogni 15° (Equatore reso con tubo 3D spesso e luminoso)
     for (let lat = -75; lat <= 75; lat += 15) {
         const phi = THREE.MathUtils.degToRad(lat);
         const r = R * Math.cos(phi);
         const y = R * Math.sin(phi);
         const isEquator = (lat === 0);
-        const mat = new THREE.LineBasicMaterial({
-            color: isEquator ? 0xdc2626 : 0xffffff,
-            transparent: true,
-            opacity: isEquator ? 0.95 : 0.65
-        });
-        gridGroup.add(new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints(createCirclePoints(r, 64, true, y)),
-            mat
-        ));
+
+        if (isEquator) {
+            const eqPts = createCirclePoints(r, 72, true, y);
+            eqPts.pop(); // Rimuove punto duplicato per chiusura fluida
+            gridGroup.add(createThickTube(eqPts, 0.048, 0xfb7185, null, true));
+        } else {
+            const mat = new THREE.LineBasicMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.25
+            });
+            gridGroup.add(new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints(createCirclePoints(r, 64, true, y)),
+                mat
+            ));
+        }
     }
 
-    // Meridiani ogni 15° (semicerchi da Polo Nord a Polo Sud)
+    // Meridiani ogni 15° (Meridiano di Greenwich reso con tubo 3D spesso e luminoso)
     for (let lon = -165; lon <= 180; lon += 15) {
         const lambda = THREE.MathUtils.degToRad(lon);
         const isGreenwich = (lon === 0);
-        const mat = new THREE.LineBasicMaterial({
-            color: isGreenwich ? 0xdc2626 : 0xffffff,
-            transparent: true,
-            opacity: isGreenwich ? 0.95 : 0.65
-        });
         const pts = [];
         for (let i = 0; i <= 48; i++) {
-            const polar = (i / 48) * Math.PI; // da 0 (Polo Nord) a PI (Polo Sud)
+            const polar = (i / 48) * Math.PI;
             pts.push(new THREE.Vector3(
                 R * Math.sin(polar) * Math.sin(lambda),
                 R * Math.cos(polar),
                 R * Math.sin(polar) * Math.cos(lambda)
             ));
         }
-        gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+
+        if (isGreenwich) {
+            gridGroup.add(createThickTube(pts, 0.048, 0xfb7185, null, false));
+        } else {
+            const mat = new THREE.LineBasicMaterial({
+                color: 0x7dd3fc,
+                transparent: true,
+                opacity: 0.25
+            });
+            gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat));
+        }
     }
 
     // --- ELEMENTI DINAMICI ---
@@ -258,51 +341,74 @@
 
     // 1. Punto P
     const pointP = new THREE.Mesh(
-        new THREE.SphereGeometry(0.18, 24, 24),
-        new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+        new THREE.SphereGeometry(0.21, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e })
     );
     // 2. Vertice Latitudine (Centro della Terra O)
     const vertexLat = new THREE.Mesh(
-        new THREE.SphereGeometry(0.13, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xd97706 })
+        new THREE.SphereGeometry(0.15, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
     );
     // 3. Vertice Longitudine (Centro del parallelo C sull'asse di rotazione)
     const vertexLon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0x059669 })
+        new THREE.SphereGeometry(0.16, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x34d399 })
     );
     dynamicGroup.add(pointP, vertexLat, vertexLon);
 
-    // Linee tratteggiate di riferimento (parallelo e meridiano di P)
-    const activeParallelLine = new THREE.Line(
-        new THREE.BufferGeometry(),
-        new THREE.LineDashedMaterial({ color: 0x059669, dashSize: 0.16, gapSize: 0.1 })
-    );
-    const activeMeridianLine = new THREE.Line(
-        new THREE.BufferGeometry(),
-        new THREE.LineDashedMaterial({ color: 0xd97706, dashSize: 0.16, gapSize: 0.1 })
-    );
-    dynamicGroup.add(activeParallelLine, activeMeridianLine);
+    // Gruppi per i tratteggi 3D spessi del parallelo e del meridiano di P
+    const activeParallelGroup = new THREE.Group();
+    const activeMeridianGroup = new THREE.Group();
+    dynamicGroup.add(activeParallelGroup, activeMeridianGroup);
+
+    function clearGroupMeshes(group) {
+        while (group.children.length > 0) {
+            const child = group.children[0];
+            if (child.geometry) child.geometry.dispose();
+            group.remove(child);
+        }
+    }
+
+    // Costruisce un tratteggio 3D composto da segmenti tubolari ben visibili
+    function buildDashedTubeGroup(group, pointFn, tStart, tEnd, numDashes, tubeRadius, color) {
+        clearGroupMeshes(group);
+        const mat = new THREE.MeshBasicMaterial({ color: color });
+        const span = tEnd - tStart;
+        const step = span / numDashes;
+        const dashDuty = 0.58; // 58% tratto pieno, 42% spazio vuoto
+
+        for (let i = 0; i < numDashes; i++) {
+            const a0 = tStart + i * step;
+            const a1 = a0 + step * dashDuty;
+            const segPts = [
+                pointFn(a0),
+                pointFn((a0 + a1) * 0.5),
+                pointFn(a1)
+            ];
+            const curve = new THREE.CatmullRomCurve3(segPts);
+            const geo = new THREE.TubeGeometry(curve, 6, tubeRadius, 7, false);
+            group.add(new THREE.Mesh(geo, mat));
+        }
+    }
 
     // Raggi che delimitano i due settori angolari
     const latRaysLine = new THREE.LineSegments(
         new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({ color: 0xb45309 })
+        new THREE.LineBasicMaterial({ color: 0xfde047 })
     );
     const lonRaysLine = new THREE.LineSegments(
         new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({ color: 0x047857 })
+        new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
     );
     dynamicGroup.add(latRaysLine, lonRaysLine);
 
-    // Settori angolari e archi rossi
+    // Settori angolari e archi evidenziati
     const latSectorMesh = new THREE.Mesh();
     const lonSectorMesh = new THREE.Mesh();
     const latArcMesh = new THREE.Mesh();
     const lonArcMesh = new THREE.Mesh();
     dynamicGroup.add(latSectorMesh, lonSectorMesh, latArcMesh, lonArcMesh);
 
-    // Helper per costruire un settore circolare planare tra due punti rispetto a un vertice
     function buildPlanarSector(vertex, pStart, pEnd, customRadius = null, segments = 32) {
         const v1 = new THREE.Vector3().subVectors(pStart, vertex);
         const v2 = new THREE.Vector3().subVectors(pEnd, vertex);
@@ -342,41 +448,49 @@
         const xP = rParallel * Math.sin(lambda);
         const zP = rParallel * Math.cos(lambda);
 
-        // Punti chiave
         const posP = new THREE.Vector3(xP, yP, zP);
-        const originO = new THREE.Vector3(0, 0, 0); // Vertice Latitudine (Centro Terra)
-        const centerC = new THREE.Vector3(0, yP, 0); // Vertice Longitudine (Sull'asse di rotazione)
+        const originO = new THREE.Vector3(0, 0, 0);
+        const centerC = new THREE.Vector3(0, yP, 0);
         
         const posEquatorMeridian = new THREE.Vector3(R * Math.sin(lambda), 0, R * Math.cos(lambda));
         const posGreenwichParallel = new THREE.Vector3(0, yP, rParallel);
 
-        // Posiziona sfere vertice
         pointP.position.copy(posP);
         vertexLat.position.copy(originO);
         vertexLon.position.copy(centerC);
 
-        // Aggiorna parallelo di P
-        activeParallelLine.geometry.dispose();
-        activeParallelLine.geometry = new THREE.BufferGeometry().setFromPoints(
-            createCirclePoints(rParallel, 64, true, yP)
+        // Aggiorna parallelo tratteggiato spesso di P (verde smeraldo #34d399)
+        const parallelDashes = Math.max(12, Math.round(44 * Math.cos(phi)));
+        buildDashedTubeGroup(
+            activeParallelGroup,
+            (theta) => new THREE.Vector3(
+                rParallel * Math.sin(theta),
+                yP,
+                rParallel * Math.cos(theta)
+            ),
+            0,
+            Math.PI * 2,
+            parallelDashes,
+            0.032,
+            0x34d399
         );
-        activeParallelLine.computeLineDistances();
 
-        // Aggiorna meridiano di P (semicerchio)
-        const merPts = [];
-        for (let i = 0; i <= 48; i++) {
-            const polar = (i / 48) * Math.PI;
-            merPts.push(new THREE.Vector3(
+        // Aggiorna meridiano tratteggiato spesso di P (giallo oro #facc15)
+        buildDashedTubeGroup(
+            activeMeridianGroup,
+            (polar) => new THREE.Vector3(
                 R * Math.sin(polar) * Math.sin(lambda),
                 R * Math.cos(polar),
                 R * Math.sin(polar) * Math.cos(lambda)
-            ));
-        }
-        activeMeridianLine.geometry.dispose();
-        activeMeridianLine.geometry = new THREE.BufferGeometry().setFromPoints(merPts);
-        activeMeridianLine.computeLineDistances();
+            ),
+            0.02,
+            Math.PI - 0.02,
+            24,
+            0.032,
+            0xfacc15
+        );
 
-        // --- 1. ANGOLO DI LATITUDINE (Vertice in O(0,0,0)) ---
+        // --- 1. ANGOLO DI LATITUDINE ---
         latRaysLine.geometry.dispose();
         latRaysLine.geometry = new THREE.BufferGeometry().setFromPoints([
             originO, posEquatorMeridian,
@@ -386,9 +500,9 @@
         latSectorMesh.geometry.dispose();
         latSectorMesh.geometry = buildPlanarSector(originO, posEquatorMeridian, posP);
         latSectorMesh.material = new THREE.MeshBasicMaterial({
-            color: 0xeab308,
+            color: 0xfacc15,
             transparent: true,
-            opacity: 0.45,
+            opacity: 0.42,
             side: THREE.DoubleSide,
             depthWrite: false
         });
@@ -396,11 +510,11 @@
         latArcMesh.geometry.dispose();
         latArcMesh.geometry = buildPlanarSector(originO, posEquatorMeridian, posP, 1.35);
         latArcMesh.material = new THREE.MeshBasicMaterial({
-            color: 0xb91c1c,
+            color: 0xf43f5e,
             side: THREE.DoubleSide
         });
 
-        // --- 2. ANGOLO DI LONGITUDINE (Vertice in C(0, yP, 0) sull'asse di rotazione) ---
+        // --- 2. ANGOLO DI LONGITUDINE ---
         lonRaysLine.geometry.dispose();
         lonRaysLine.geometry = new THREE.BufferGeometry().setFromPoints([
             centerC, posGreenwichParallel,
@@ -410,9 +524,9 @@
         lonSectorMesh.geometry.dispose();
         lonSectorMesh.geometry = buildPlanarSector(centerC, posGreenwichParallel, posP);
         lonSectorMesh.material = new THREE.MeshBasicMaterial({
-            color: 0x10b981,
+            color: 0x34d399,
             transparent: true,
-            opacity: 0.45,
+            opacity: 0.42,
             side: THREE.DoubleSide,
             depthWrite: false
         });
@@ -421,7 +535,7 @@
         lonArcMesh.geometry.dispose();
         lonArcMesh.geometry = buildPlanarSector(centerC, posGreenwichParallel, posP, arcLonR);
         lonArcMesh.material = new THREE.MeshBasicMaterial({
-            color: 0xb91c1c,
+            color: 0xf43f5e,
             side: THREE.DoubleSide
         });
     }
@@ -442,10 +556,22 @@
     let currentLon = 50;
 
     function updateLabels(lat, lon) {
-        const latDir = lat >= 0 ? 'N' : 'S';
-        const lonDir = lon >= 0 ? 'E' : 'O';
-        latVal.textContent = `${Math.abs(Math.round(lat))}° ${latDir}`;
-        lonVal.textContent = `${Math.abs(Math.round(lon))}° ${lonDir}`;
+        const roundedLat = Math.round(lat);
+        const roundedLon = Math.round(lon);
+
+        if (roundedLat === 0) {
+            latVal.textContent = '0° (Equatore)';
+        } else {
+            const latDir = roundedLat > 0 ? 'N' : 'S';
+            latVal.textContent = `${Math.abs(roundedLat)}° ${latDir}`;
+        }
+
+        if (roundedLon === 0) {
+            lonVal.textContent = '0° (Greenwich)';
+        } else {
+            const lonDir = roundedLon > 0 ? 'E' : 'O';
+            lonVal.textContent = `${Math.abs(roundedLon)}° ${lonDir}`;
+        }
     }
 
     function setActiveButton(activeBtn) {
@@ -505,13 +631,9 @@
     };
 
     window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
+        updateCameraViewport();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
 </script>
-<div style="position: fixed; bottom: 14px; left: 20px; font-family: 'Segoe UI', sans-serif; font-size: 12px; color: rgba(255, 255, 255, 0.7); background: rgba(15, 23, 42, 0.55); padding: 6px 12px; border-radius: 20px; pointer-events: none; z-index: 100;">
-    Progetto didattico di <strong>Sara Sadocco</strong> • Sviluppo interattivo con Gemini
-</div>
 </body>
 </html>
