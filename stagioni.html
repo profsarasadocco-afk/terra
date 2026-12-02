@@ -64,19 +64,19 @@
             </div>
         </div>
 
-        <!-- Pulsanti 4 Posizioni Chiave (prospettiva boreale esplicitata) -->
+        <!-- Pulsanti 4 Posizioni Chiave (nomenclatura astronomica basata sui mesi, valida per entrambi gli emisferi) -->
         <div class="flex flex-wrap items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
-            <button data-deg="23.44" data-angle="1.5708" data-season="Solstizio d'Estate (21 Giugno - Emisfero Boreale)" class="preset-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
-                ☀️ Solstizio Estate (N)
+            <button data-deg="23.44" data-angle="1.5708" data-season="Solstizio di Giugno (21 Giugno)" class="preset-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+                ☀️ Solstizio di Giugno
             </button>
-            <button data-deg="0" data-angle="3.1416" data-season="Equinozio d'Autunno (23 Settembre - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
-                🍂 Equin. Autunno
+            <button data-deg="0" data-angle="3.1416" data-season="Equinozio di Settembre (23 Settembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                🍂 Equin. di Settembre
             </button>
-            <button data-deg="-23.44" data-angle="4.7124" data-season="Solstizio d'Inverno (21 Dicembre - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
-                ❄️ Solstizio Inverno (N)
+            <button data-deg="-23.44" data-angle="4.7124" data-season="Solstizio di Dicembre (21 Dicembre)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                ❄️ Solstizio di Dicembre
             </button>
-            <button data-deg="0" data-angle="0" data-season="Equinozio di Primavera (20 Marzo - Emisfero Boreale)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
-                🌱 Equin. Primavera
+            <button data-deg="0" data-angle="0" data-season="Equinozio di Marzo (20 Marzo)" class="preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 hover:bg-slate-800 transition">
+                🌱 Equin. di Marzo
             </button>
         </div>
 
@@ -130,7 +130,7 @@
                         <span class="text-[13px] font-semibold text-slate-200 whitespace-nowrap">Declinazione Solare (δ):</span>
                         <span id="declination-badge" class="w-[72px] text-center shrink-0 tabular-nums text-[13px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+23,4°</span>
                     </div>
-                    <p id="season-desc" class="text-xs text-amber-200/95 mb-1.5 font-medium truncate min-h-[16px]">Solstizio d'Estate (21 Giugno - Emisfero Boreale)</p>
+                    <p id="season-desc" class="text-xs text-amber-200/95 mb-1.5 font-medium truncate min-h-[16px]">Solstizio di Giugno (21 Giugno)</p>
                     <input type="range" id="declination-slider" min="-23.44" max="23.44" step="0.02" value="23.44" class="w-full cursor-pointer h-1.5 block">
                     <div class="flex justify-between text-[11px] text-slate-400 mt-1">
                         <span>-23,4° (Dic)</span>
@@ -689,11 +689,11 @@
             if (customSeasonText) {
                 seasonDesc.textContent = customSeasonText;
             } else {
-                if (deg > 22.5) seasonDesc.textContent = "Solstizio d'Estate (21 Giugno - Emisfero Boreale)";
-                else if (deg < -22.5) seasonDesc.textContent = "Solstizio d'Inverno (21 Dicembre - Emisfero Boreale)";
-                else if (Math.abs(deg) < 0.8) seasonDesc.textContent = "Equinozio (Primavera / Autunno)";
-                else if (deg > 0) seasonDesc.textContent = "Semestre Estivo Boreale (Primavera/Estate)";
-                else seasonDesc.textContent = "Semestre Invernale Boreale (Autunno/Inverno)";
+                if (deg > 22.5) seasonDesc.textContent = "Solstizio di Giugno (21 Giugno)";
+                else if (deg < -22.5) seasonDesc.textContent = "Solstizio di Dicembre (21 Dicembre)";
+                else if (Math.abs(deg) < 0.8) seasonDesc.textContent = "Equinozio (Marzo / Settembre)";
+                else if (deg > 0) seasonDesc.textContent = "Semestre Marzo – Settembre (δ > 0°)";
+                else seasonDesc.textContent = "Semestre Settembre – Marzo (δ < 0°)";
             }
 
             if (deg > 22.8) {
@@ -860,7 +860,7 @@
         }
 
         // --- 12. LOOP PRINCIPALE ---
-        setSolarDeclination(23.44, "Solstizio d'Estate (21 Giugno - Emisfero Boreale)");
+        setSolarDeclination(23.44, "Solstizio di Giugno (21 Giugno)");
         updateObserverPosition(45);
 
         function animate() {
