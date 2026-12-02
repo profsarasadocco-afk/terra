@@ -990,16 +990,32 @@
             ctx.stroke();
             ctx.restore();
 
-            // Ghiacciai sommitali
+         // Ghiacciai sommitali (allineati esattamente alle cime delle due placche)
             if (p > 0.45) {
+                const snowAlpha = Math.min(0.85, (p - 0.45) * 1.6);
                 ctx.save();
+                ctx.fillStyle = `rgba(248, 250, 252, ${snowAlpha})`;
+
+                // Neve sulla vetta della placca sinistra (sutura principale)
+                const peakLx = cx + sutureShift * 0.4;
+                const peakLy = contTopY - mountainH;
                 ctx.beginPath();
-                ctx.moveTo(cx - 22, contTopY - mountainH * 0.68);
-                ctx.lineTo(cx + sutureShift * 0.4, contTopY - mountainH);
-                ctx.lineTo(cx + 30, contTopY - mountainH * 0.72);
+                ctx.moveTo(peakLx, peakLy);
+                ctx.lineTo(cx - 13, contTopY - mountainH * 0.72);
+                ctx.lineTo(peakLx + 2, contTopY - mountainH * 0.72);
                 ctx.closePath();
-                ctx.fillStyle = 'rgba(248, 250, 252, 0.82)';
                 ctx.fill();
+
+                // Neve sulla vetta della placca destra
+                const peakRx = cx + 25;
+                const peakRy = contTopY - mountainH * 0.88;
+                ctx.beginPath();
+                ctx.moveTo(peakRx, peakRy);
+                ctx.lineTo(cx + 12, contTopY - mountainH * 0.79);
+                ctx.lineTo(cx + 42, contTopY - mountainH * 0.73);
+                ctx.closePath();
+                ctx.fill();
+
                 ctx.restore();
             }
 
