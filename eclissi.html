@@ -390,9 +390,12 @@
 
         const earthUniforms = {
             sunDir: { value: new THREE.Vector3(-1, 0, 0) },
-            shadowCenter: { value: new THREE.Vector3(-EARTH_R, 0, 0) },
-            umbraRadius: { value: 0.0 },
-            penumbraRadius: { value: 0.0 }
+            shadowOrigin: { value: new THREE.Vector3(0, 0, 0) },
+            shadowAxis: { value: new THREE.Vector3(1, 0, 0) },
+            moonR: { value: MOON_R },
+            penumbraSlope: { value: 0.0 },
+            umbraLen: { value: 0.0 },
+            hasSolarShadow: { value: 0.0 }
         };
 
         const earthMat = new THREE.ShaderMaterial({
@@ -411,9 +414,12 @@
             `,
             fragmentShader: `
                 uniform vec3 sunDir;
-                uniform vec3 shadowCenter;
-                uniform float umbraRadius;
-                uniform float penumbraRadius;
+                uniform vec3 shadowOrigin;
+                uniform vec3 shadowAxis;
+                uniform float moonR;
+                uniform float penumbraSlope;
+                uniform float umbraLen;
+                uniform float hasSolarShadow;
                 varying vec3 vWorldPos;
                 varying vec3 vWorldNormal;
                 varying vec2 vUv;
@@ -433,13 +439,21 @@
                     float litFactor = smoothstep(-0.05, 0.08, light);
                     vec3 col = mix(nightCol, dayCol * (0.55 + 0.55 * max(light, 0.0)), litFactor);
 
-                    if (light > 0.0 && penumbraRadius > 0.001) {
-                        float distToShadow = distance(vWorldPos, shadowCenter);
-                        if (distToShadow < penumbraRadius) {
-                            col *= 0.48;
-                        }
-                        if (umbraRadius > 0.001 && distToShadow < umbraRadius) {
-                            col *= 0.12;
+                    if (light > 0.0 && hasSolarShadow > 0.5) {
+                        vec3 rel = vWorldPos - shadowOrigin;
+                        float along = dot(rel, shadowAxis);
+                        if (along > 0.0) {
+                            float perpDist = length(rel - shadowAxis * along);
+                            float penR = moonR + along * penumbraSlope;
+                            if (perpDist < penR) {
+                                col *= 0.42;
+                            }
+                            if (along < umbraLen) {
+                                float umbR = moonR * (1.0 - along / umbraLen);
+                                if (perpDist < umbR) {
+                                    col = vec3(0.015, 0.02, 0.04);
+                                }
+                            }
                         }
                     }
 
@@ -602,19 +616,21 @@
         // --- 7. ETICHETTE 3D PROIETTATE ---
         const labelsLayer = document.getElementById('labels-layer');
         const labelSpecs = [
-            { id: 'lbl-sun', text: 'Sole', getPos: () => new THREE.Vector3(SUN_X, -SUN_R - 0.55, 0), color: '#fde047', bg: 'rgba(15,23,42,0.85)' },
-            { id: 'lbl-earth', text: 'Terra', getPos: () => new THREE.Vector3(EARTH_X, -EARTH_R - 0.5, 0), color: '#e2e8f0', bg: 'rgba(15,23,42,0.85)' },
-            { id: 'lbl-moon', text: 'Luna', getPos: () => moonMesh.position.clone().add(new THREE.Vector3(0, MOON_R + 0.42, 0)), color: '#7dd3fc', bg: 'rgba(15,23,42,0.85)' },
+            { id: 'lbl-sun', text: 'Sole', getPos: () => new THREE.Vector3(SUN_X, -SUN_R - 0.55, 0.35), color: '#fde047', bg: 'rgba(15,23,42,0.85)' },
+            { id: 'lbl-earth', text: 'Terra', getPos: () => new THREE.Vector3(EARTH_X, -EARTH_R - 0.5, 0.35), color: '#e2e8f0', bg: 'rgba(15,23,42,0.85)' },
+            { id: 'lbl-moon', text: 'Luna', getPos: () => moonMesh.position.clone().add(new THREE.Vector3(0, MOON_R + 0.45, -0.35)), color: '#7dd3fc', bg: 'rgba(15,23,42,0.85)' },
             { id: 'lbl-node-asc', text: 'Ω Nodo Ascendente', getPos: () => {
                 const v = new THREE.Vector3();
                 nodeAscMesh.getWorldPosition(v);
-                v.y += 0.42;
+                v.y += 0.45;
+                v.z += 0.42;
                 return v;
             }, color: '#22d3ee', bg: 'rgba(8,51,68,0.88)' },
             { id: 'lbl-node-desc', text: '☋ Nodo Discendente', getPos: () => {
                 const v = new THREE.Vector3();
                 nodeDescMesh.getWorldPosition(v);
-                v.y -= 0.42;
+                v.y -= 0.45;
+                v.z += 0.42;
                 return v;
             }, color: '#22d3ee', bg: 'rgba(8,51,68,0.88)' }
         ];
@@ -669,13 +685,15 @@
             const cy = size / 2;
 
             if (state.mode === 'solar') {
+                // Cielo azzurro che si oscura progressivamente durante la totalità
                 const skyDarkness = Math.min(1, state.solarCoverage * 1.15);
                 sCtx.fillStyle = skyDarkness > 0.85 ? '#030712' : (skyDarkness > 0.35 ? '#0f172a' : '#0369a1');
                 sCtx.fillRect(0, 0, size, size);
 
-                const sunViewR = 22;
+                const sunViewR = 20;
                 const moonViewR = sunViewR * state.apparentMoonToSunRatio;
 
+                // Corona solare visibile solo durante la totalità
                 if (state.isTotalSolar) {
                     const corona = sCtx.createRadialGradient(cx, cy, moonViewR * 0.9, cx, cy, sunViewR * 1.85);
                     corona.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
@@ -687,23 +705,40 @@
                     sCtx.fill();
                 }
 
+                // Disco del Sole al centro
                 sCtx.beginPath();
                 sCtx.arc(cx, cy, sunViewR, 0, Math.PI * 2);
                 sCtx.fillStyle = '#facc15';
                 sCtx.fill();
 
-                const mx = cx + state.skyOffsetX * sunViewR * 1.9;
-                const my = cy + state.skyOffsetY * sunViewR * 1.9;
-                sCtx.beginPath();
-                sCtx.arc(mx, my, moonViewR, 0, Math.PI * 2);
-                sCtx.fillStyle = '#050811';
-                sCtx.fill();
-                if (state.isTotalSolar) {
-                    sCtx.strokeStyle = 'rgba(255,255,255,0.6)';
-                    sCtx.lineWidth = 1;
+                // Posizione apparente della Luna rispetto al Sole vista dalla Terra
+                const mx = Math.max(8, Math.min(size - 8, cx + state.skyOffsetX * sunViewR * 1.55));
+                const my = Math.max(8, Math.min(size - 8, cy + state.skyOffsetY * sunViewR * 1.55));
+
+                if (state.solarCoverage > 0) {
+                    // La Luna sovrapposta al Sole (eclissi parziale, totale o anulare)
+                    sCtx.beginPath();
+                    sCtx.arc(mx, my, moonViewR, 0, Math.PI * 2);
+                    sCtx.fillStyle = '#050811';
+                    sCtx.fill();
+                    if (state.isTotalSolar) {
+                        sCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+                        sCtx.lineWidth = 1;
+                        sCtx.stroke();
+                    }
+                } else {
+                    // Novilunio fuori dai nodi: mostriamo la posizione invisibile della Luna nuova sopra/sotto il Sole
+                    sCtx.save();
+                    sCtx.beginPath();
+                    sCtx.arc(mx, my, moonViewR * 0.85, 0, Math.PI * 2);
+                    sCtx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+                    sCtx.setLineDash([3, 2]);
+                    sCtx.lineWidth = 1.2;
                     sCtx.stroke();
+                    sCtx.restore();
                 }
             } else {
+                // Cielo notturno stellato con la Luna
                 sCtx.fillStyle = '#050a17';
                 sCtx.fillRect(0, 0, size, size);
 
@@ -713,38 +748,47 @@
                 sCtx.arc(cx, cy, moonViewR, 0, Math.PI * 2);
                 sCtx.clip();
 
+                // Parte in ombra propria della Luna
                 sCtx.fillStyle = '#1e293b';
                 sCtx.fillRect(cx - moonViewR, cy - moonViewR, moonViewR * 2, moonViewR * 2);
-
-                const phase = Math.cos(state.moonAngle);
+                // Fase lunare calcolata direttamente dai vettori 3D Terra->Luna e Terra->Sole (impossibile da invertire!):
+                // cosElongation = dot(u_Terra->Luna, u_Terra->Sole): -1 al Novilunio, +1 al Plenilunio, 0 ai Quarti
+                const phase = state.cosElongation;
+                const isRightLit = state.isRightLit;
                 sCtx.fillStyle = '#f1f5f9';
                 sCtx.beginPath();
-                if (state.moonAngle <= Math.PI) {
+                if (isRightLit) {
+                    // Metà DESTRA illuminata (Luna Crescente -> Primo Quarto -> Gibbosa Crescente)
                     sCtx.arc(cx, cy, moonViewR, -Math.PI / 2, Math.PI / 2, false);
                     sCtx.ellipse(cx, cy, Math.abs(phase) * moonViewR, moonViewR, 0, Math.PI / 2, -Math.PI / 2, phase < 0);
                 } else {
+                    // Metà SINISTRA illuminata (Gibbosa Calante -> Ultimo Quarto -> Luna Calante)
                     sCtx.arc(cx, cy, moonViewR, Math.PI / 2, -Math.PI / 2, false);
-                    sCtx.ellipse(cx, cy, Math.abs(phase) * moonViewR, moonViewR, 0, -Math.PI / 2, Math.PI / 2, phase > 0);
+                    sCtx.ellipse(cx, cy, Math.abs(phase) * moonViewR, moonViewR, 0, -Math.PI / 2, Math.PI / 2, phase < 0);
                 }
                 sCtx.fill();
 
+                // Ombra e penombra della Terra proiettate sulla Luna durante un'eclissi lunare
                 if (state.lunarShadowDepth > 0) {
-                    const shadowR = moonViewR * 2.55;
-                    const sx = cx + state.lunarShadowOffsetX * moonViewR * 2.1;
-                    const sy = cy + state.lunarShadowOffsetY * moonViewR * 2.1;
+                    const umbraViewR = moonViewR * 2.25;
+                    // Se la Luna è SOPRA l'eclittica (lunarOffsetY > 0), l'ombra terrestre sta SOTTO la Luna (sy > cy)
+                    const sx = cx - state.lunarShadowOffsetX * (umbraViewR + moonViewR * 0.85);
+                    const sy = cy + state.lunarShadowOffsetY * (umbraViewR + moonViewR * 0.85);
 
-                    const penGrad = sCtx.createRadialGradient(sx, sy, shadowR * 0.72, sx, sy, shadowR * 1.32);
-                    penGrad.addColorStop(0, 'rgba(127, 29, 29, 0.88)');
-                    penGrad.addColorStop(0.65, 'rgba(15, 23, 42, 0.65)');
+                    // Alone di penombra terrestre
+                    const penGrad = sCtx.createRadialGradient(sx, sy, umbraViewR * 0.85, sx, sy, umbraViewR * 1.45);
+                    penGrad.addColorStop(0, 'rgba(15, 23, 42, 0.78)');
+                    penGrad.addColorStop(0.6, 'rgba(15, 23, 42, 0.45)');
                     penGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
                     sCtx.fillStyle = penGrad;
                     sCtx.beginPath();
-                    sCtx.arc(sx, sy, shadowR * 1.32, 0, Math.PI * 2);
+                    sCtx.arc(sx, sy, umbraViewR * 1.45, 0, Math.PI * 2);
                     sCtx.fill();
 
+                    // Cono d'ombra (Umbra) terrestre che tinge la Luna di rosso ramato
                     sCtx.beginPath();
-                    sCtx.arc(sx, sy, shadowR * 0.78, 0, Math.PI * 2);
-                    sCtx.fillStyle = 'rgba(153, 27, 27, 0.92)';
+                    sCtx.arc(sx, sy, umbraViewR, 0, Math.PI * 2);
+                    sCtx.fillStyle = 'rgba(153, 27, 27, 0.9)';
                     sCtx.fill();
                 }
 
@@ -792,12 +836,13 @@
 
             const sunPos = new THREE.Vector3(SUN_X, 0, 0);
             const earthPos = new THREE.Vector3(EARTH_X, 0, 0);
+            const isMoonBetweenSunAndEarth = moonMesh.position.x < EARTH_X;
+            const moonConeMaxDist = isMoonBetweenSunAndEarth ? Math.max(0.5, EARTH_X - moonMesh.position.x) : 12.0;
 
             updateBodyShadowCones(earthPos, EARTH_R, earthUmbraMesh, earthPenumbraMesh, null, 11.5);
-            updateBodyShadowCones(moonMesh.position, MOON_R, moonUmbraMesh, moonPenumbraMesh, moonAntumbraMesh, 12.0);
+            updateBodyShadowCones(moonMesh.position, MOON_R, moonUmbraMesh, moonPenumbraMesh, moonAntumbraMesh, moonConeMaxDist);
 
             const showPenumbra = document.getElementById('chk-penumbra').checked;
-            const isMoonBetweenSunAndEarth = moonMesh.position.x < EARTH_X;
 
             // Mostra solo il cono d'ombra del corpo più vicino al Sole per evitare sovrapposizioni
             earthUmbraMesh.visible = !isMoonBetweenSunAndEarth;
@@ -815,24 +860,39 @@
             moonUniforms.sunDir.value.copy(moonToSunDir);
 
             const deg = Math.round(((moonAngle * 180) / Math.PI + 360) % 360);
-            const nodeDeg = Math.round(THREE.MathUtils.radToDeg(nodeAngle));
-            const kmDist = Math.round(384400 * orbitScale).toLocaleString('it-IT');
+            // Calcolo vettoriale 3D reale dell'elongazione (Sole-Terra-Luna):
+            // -1 al Novilunio (180°), 0 ai Quarti (90°/270°), +1 al Plenilunio (0°/360°)
+            const toMoon3D = new THREE.Vector3().subVectors(moonMesh.position, earthPos).normalize();
+            const toSun3D = new THREE.Vector3().subVectors(sunPos, earthPos).normalize(); // (-1, 0, 0)
+            const cosElongation = -toMoon3D.dot(toSun3D);
+
+            // Nel ciclo sinodico (0° Plenilunio -> 180° Novilunio -> 360° Plenilunio):
+            // 0°..180° = Fase Calante (metà sinistra illuminata, isRightLit = false)
+            // 180°..360° = Fase Crescente (metà destra illuminata, isRightLit = true)
+            const isWaxingPhase = deg > 180;
+            const isRightLit = isWaxingPhase;
 
             let phaseName = 'Novilunio';
             let phaseIcon = '🌑';
-            if (deg < 22 || deg >= 338) { phaseName = 'Plenilunio'; phaseIcon = '🌕'; }
-            else if (deg < 68) { phaseName = 'Gibbosa Calante'; phaseIcon = '🌖'; }
-            else if (deg < 112) { phaseName = 'Ultimo Quarto'; phaseIcon = '🌗'; }
-            else if (deg < 158) { phaseName = 'Luna Calante'; phaseIcon = '🌘'; }
-            else if (deg <= 202) { phaseName = 'Novilunio'; phaseIcon = '🌑'; }
-            else if (deg < 248) { phaseName = 'Luna Crescente'; phaseIcon = '🌒'; }
-            else if (deg < 292) { phaseName = 'Primo Quarto'; phaseIcon = '🌓'; }
-            else { phaseName = 'Gibbosa Crescente'; phaseIcon = '🌔'; }
+            if (deg < 18 || deg >= 342) { phaseName = 'Plenilunio'; phaseIcon = '🌕'; }
+            else if (deg >= 162 && deg <= 198) { phaseName = 'Novilunio'; phaseIcon = '🌑'; }
+            else if (deg < 162) {
+                // Tra Plenilunio (0°) e Novilunio (180°): fase sempre Calante
+                if (deg < 72) { phaseName = 'Gibbosa Calante'; phaseIcon = '🌖'; }
+                else if (deg <= 108) { phaseName = 'Ultimo Quarto'; phaseIcon = '🌗'; }
+                else { phaseName = 'Luna Calante'; phaseIcon = '🌘'; }
+            } else {
+                // Tra Novilunio (180°) e Plenilunio (360°): fase sempre Crescente
+                if (deg < 252) { phaseName = 'Luna Crescente'; phaseIcon = '🌒'; }
+                else if (deg <= 288) { phaseName = 'Primo Quarto'; phaseIcon = '🌓'; }
+                else { phaseName = 'Gibbosa Crescente'; phaseIcon = '🌔'; }
+            }
 
             document.getElementById('moon-angle-label').textContent = `${deg}° (${phaseName})`;
             document.getElementById('moon-angle-slider').value = deg;
             document.getElementById('phase-badge').textContent = `${phaseIcon} ${phaseName}`;
 
+            const nodeDeg = Math.round((nodeAngle * 180) / Math.PI);
             const nodeBadge = document.getElementById('node-status-badge');
             const absNode = Math.abs(nodeDeg);
             if (absNode <= 14) {
@@ -843,6 +903,7 @@
                 nodeBadge.className = 'font-bold px-1.5 py-0.5 rounded bg-slate-700/80 text-slate-300 border border-slate-600 text-[9.5px] tabular-nums';
             }
 
+            const kmDist = Math.round(384400 * orbitScale).toLocaleString('it-IT');
             const distLabel = document.getElementById('dist-label');
             if (orbitScale <= 0.93) distLabel.textContent = `Perigeo (${kmDist} km)`;
             else if (orbitScale >= 1.07) distLabel.textContent = `Apogeo (${kmDist} km)`;
@@ -851,8 +912,7 @@
             const titleEl = document.getElementById('phenomenon-title');
             const descEl = document.getElementById('phenomenon-desc');
 
-            earthUniforms.umbraRadius.value = 0.0;
-            earthUniforms.penumbraRadius.value = 0.0;
+            earthUniforms.hasSolarShadow.value = 0.0;
             moonUniforms.umbraFactor.value = 0.0;
             moonUniforms.penumbraFactor.value = 0.0;
 
@@ -872,18 +932,22 @@
                 const isTotalPossible = tSurfaceHit <= moonUmbraLen;
 
                 const isSolarWindow = (deg >= 152 && deg <= 208);
-                const skyOffsetX = hitPoint.z / (EARTH_R * 1.4);
-                const skyOffsetY = -hitPoint.y / (EARTH_R * 1.4);
+                // Calcolo dello scostamento angolare reale (Luna vs Sole visti dalla Terra)
+                const moonRelToEarth = new THREE.Vector3().subVectors(moonMesh.position, earthPos);
+                const skyOffsetX = -moonRelToEarth.z / (EARTH_R * 1.15);
+                const skyOffsetY = -moonRelToEarth.y / (EARTH_R * 1.15);
                 const skyDist = Math.hypot(skyOffsetX, skyOffsetY);
-                const solarCoverage = isSolarWindow ? Math.max(0, 1 - skyDist / 1.15) : 0;
+                const solarCoverage = isSolarWindow ? Math.max(0, 1 - skyDist / 1.35) : 0;
 
                 // Raggio efficace della penombra calibrato affinché lontano dai nodi non vi sia alcuna eclissi
                 const effectivePenumbraReach = EARTH_R + penumbraRAtEarth * 0.65;
 
                 if (radialMiss <= effectivePenumbraReach) {
-                    earthUniforms.shadowCenter.value.set(EARTH_X - EARTH_R, hitPoint.y, hitPoint.z);
-                    earthUniforms.penumbraRadius.value = penumbraRAtEarth * 0.72;
-                    earthUniforms.umbraRadius.value = isTotalPossible ? Math.max(0.11, umbraRAtEarth) : 0.0;
+                    earthUniforms.hasSolarShadow.value = 1.0;
+                    earthUniforms.shadowOrigin.value.copy(moonMesh.position);
+                    earthUniforms.shadowAxis.value.copy(uMoon);
+                    earthUniforms.penumbraSlope.value = (SUN_R + MOON_R) / dSunMoon;
+                    earthUniforms.umbraLen.value = moonUmbraLen;
 
                     if (radialMiss <= EARTH_R * 0.75 && isTotalPossible) {
                         titleEl.textContent = '🌑 Eclissi Totale di Sole';
@@ -909,6 +973,8 @@
                 drawSkyView({
                     mode: isSolarWindow ? 'solar' : 'lunar',
                     moonAngle,
+                    cosElongation,
+                    isRightLit,
                     solarCoverage,
                     isTotalSolar: isTotalPossible && skyDist < 0.16,
                     apparentMoonToSunRatio: Math.min(1.06, Math.max(0.88, apparentRatio)),
@@ -922,6 +988,7 @@
                 const umbraRAtMoon = Math.max(0, EARTH_R * (1 - dxFromEarth / earthUmbraLen));
                 const penumbraRAtMoon = EARTH_R + dxFromEarth * ((SUN_R + EARTH_R) / DIST_SUN_EARTH);
                 const radialMiss3D = Math.hypot(moonMesh.position.y, moonMesh.position.z);
+                const maxLunarShadowReach = penumbraRAtMoon * 0.88 + MOON_R * 0.3;
 
                 let lunarShadowDepth = 0;
                 if (radialMiss3D <= umbraRAtMoon - MOON_R * 0.25) {
@@ -934,30 +1001,33 @@
                     const frac = 1 - (radialMiss3D - (umbraRAtMoon - MOON_R * 0.25)) / (MOON_R * 1.1);
                     moonUniforms.umbraFactor.value = Math.max(0.25, frac * 0.85);
                     moonUniforms.penumbraFactor.value = 0.65;
-                    lunarShadowDepth = 0.6;
+                    lunarShadowDepth = 0.65;
                     titleEl.textContent = '🌗 Eclissi Parziale di Luna';
                     titleEl.className = 'text-xs font-extrabold text-amber-300 leading-tight';
                     descEl.textContent = 'La Luna attraversa il bordo del cono d’ombra terrestre: una parte del disco viene oscurata.';
-                } else if (radialMiss3D <= penumbraRAtMoon * 0.88 + MOON_R * 0.3) {
+                } else if (radialMiss3D <= maxLunarShadowReach) {
                     moonUniforms.penumbraFactor.value = 0.55;
-                    lunarShadowDepth = 0.25;
+                    lunarShadowDepth = 0.3;
                     titleEl.textContent = '🌘 Eclissi Penombrale di Luna';
                     titleEl.className = 'text-xs font-extrabold text-sky-300 leading-tight';
                     descEl.textContent = 'La Luna attraversa solo la penombra terrestre subendo un lieve calo di luminosità.';
                 } else {
                     titleEl.textContent = 'Nessuna Eclissi in Corso';
                     titleEl.className = 'text-xs font-extrabold text-slate-200 leading-tight';
-                    descEl.textContent = Math.abs(moonMesh.position.y) > EARTH_R && (deg < 30 || deg > 330)
+                    descEl.textContent = Math.abs(moonMesh.position.y) > EARTH_R && (deg < 35 || deg > 325)
                         ? `Al Plenilunio lontano dai nodi, la Luna passa ${moonMesh.position.y > 0 ? 'sopra' : 'sotto'} il cono d’ombra terrestre.`
                         : 'I coni d’ombra non intersecano alcun corpo celeste.';
+                    lunarShadowDepth = 0;
                 }
 
                 drawSkyView({
                     mode: 'lunar',
                     moonAngle,
+                    cosElongation,
+                    isRightLit,
                     lunarShadowDepth,
-                    lunarShadowOffsetX: moonMesh.position.z / (umbraRAtMoon + MOON_R),
-                    lunarShadowOffsetY: -moonMesh.position.y / (umbraRAtMoon + MOON_R)
+                    lunarShadowOffsetX: moonMesh.position.z / maxLunarShadowReach,
+                    lunarShadowOffsetY: moonMesh.position.y / maxLunarShadowReach
                 });
             }
         }
